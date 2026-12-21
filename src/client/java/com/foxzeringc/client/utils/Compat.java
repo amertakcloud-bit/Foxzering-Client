@@ -44,7 +44,7 @@ public final class Compat {
 
     /** @return the screen currently shown, or {@code null} when playing. */
     public static Screen currentScreen() {
-        return mc().screen;
+        return mc().gui.screen();
     }
 
     /** @return GUI-scaled window width. */
@@ -106,7 +106,7 @@ public final class Compat {
     public static String keyName(int code) {
         if (isUnbound(code)) return "NONE";
         try {
-            String name = InputConstants.Type.KEYSYM.getOrCreate(code).getDisplayName().getString();
+            String name = InputConstants.Type.KEYBOARD.getOrCreate(code).getDisplayName().getString();
             return name.toUpperCase(Locale.ROOT);
         } catch (Throwable t) {
             return "KEY " + code;

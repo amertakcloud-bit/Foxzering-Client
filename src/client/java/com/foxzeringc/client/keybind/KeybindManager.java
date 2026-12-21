@@ -35,10 +35,10 @@ public final class KeybindManager {
     public static void register() {
         category = KeyMapping.Category.register(FoxzeringClient.id("main"));
         openKey = KeyMappingHelper.registerKeyMapping(
-            new KeyMapping("key.foxzering-client.open_gui", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, category));
+            new KeyMapping("key.foxzering-client.open_gui", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, category));
         for (Module m : ModuleManager.all()) {
             KeyMapping km = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.foxzering-client.module." + m.id, InputConstants.Type.KEYSYM, Compat.NO_KEY, category));
+                new KeyMapping("key.foxzering-client.module." + m.id, InputConstants.Type.KEYBOARD, Compat.NO_KEY, category));
             MODULE_KEYS.put(m.id, km);
         }
     }
@@ -87,7 +87,7 @@ public final class KeybindManager {
     }
 
     private static void applyKey(KeyMapping km, int code) {
-        km.setKey(Compat.isUnbound(code) ? InputConstants.UNKNOWN : InputConstants.Type.KEYSYM.getOrCreate(code));
+        km.setKey(Compat.isUnbound(code) ? InputConstants.UNKNOWN : InputConstants.Type.KEYBOARD.getOrCreate(code));
         KeyMapping.resetMapping();
     }
 
@@ -136,13 +136,13 @@ public final class KeybindManager {
     /** Handles key presses once per client tick. */
     public static void tick(Minecraft mc) {
         while (openKey.consumeClick()) {
-            if (mc.screen == null) Compat.openScreen(new FoxMainScreen());
+            if (mc.gui.screen() == null) Compat.openScreen(new FoxMainScreen());
         }
         for (Module m : ModuleManager.all()) {
             KeyMapping km = MODULE_KEYS.get(m.id);
             if (km == null) continue;
             while (km.consumeClick()) {
-                if (mc.screen == null) m.toggle();
+                if (mc.gui.screen() == null) m.toggle();
             }
         }
     }

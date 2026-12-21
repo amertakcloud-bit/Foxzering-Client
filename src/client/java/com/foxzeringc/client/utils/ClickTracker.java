@@ -24,8 +24,8 @@ public final class ClickTracker {
         if (now == lastPoll) return;
         lastPoll = now;
         Minecraft mc = Compat.mc();
-        boolean l = mc.screen == null && mc.options.keyAttack.isDown();
-        boolean r = mc.screen == null && mc.options.keyUse.isDown();
+        boolean l = mc.gui.screen() == null && mc.options.keyAttack.isDown();
+        boolean r = mc.gui.screen() == null && mc.options.keyUse.isDown();
         if (l && !leftDown) LEFT.addLast(now);
         if (r && !rightDown) RIGHT.addLast(now);
         leftDown = l;

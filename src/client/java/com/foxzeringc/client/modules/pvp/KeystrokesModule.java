@@ -62,7 +62,7 @@ public final class KeystrokesModule extends HudModule {
     protected void drawContent(Gfx g, int x, int y, boolean preview) {
         Minecraft mc = Compat.mc();
         Options o = mc.options;
-        boolean live = mc.screen == null;
+        boolean live = mc.gui.screen() == null;
         int cx = x + KEY + GAP;
         keyBox(g, 0, cx, y, KEY, KEY, "W", live && o.keyUp.isDown(), null);
         int row2 = y + KEY + GAP;
