@@ -3,7 +3,6 @@ package com.foxzeringc.client.ui.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.foxzeringc.client.FoxzeringClient;
-import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.config.ConfigManager;
 import com.foxzeringc.client.module.HudModule;
 import com.foxzeringc.client.module.ModuleManager;
@@ -18,6 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Locale;
@@ -178,7 +178,7 @@ public class HudEditorScreen extends Screen {
         }
 
         UiRenderer ui = UiRenderer.getInstance();
-        ui.beginFrame(graphics, screenW, screenH, pixelRatio);
+        ui.beginFrame(screenW, screenH, pixelRatio);
         try {
 
             ui.drawRect(0f, 0f, screenW, screenH, 0x48000000);
@@ -395,7 +395,7 @@ public class HudEditorScreen extends Screen {
         int button = event.button();
 
         if (contextModule != null) {
-            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
                 if (contextToggleRect.contains(mx, my)) {
                     contextModule.toggle();
                     contextModule = null;
@@ -414,7 +414,7 @@ public class HudEditorScreen extends Screen {
             }
         }
 
-        if (button == InputConstants.MOUSE_BUTTON_LEFT && toolbarRect.contains(mx, my)) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && toolbarRect.contains(mx, my)) {
             if (resetAllBtnRect.contains(mx, my)) {
                 resetAllModules();
                 return true;
@@ -441,7 +441,7 @@ public class HudEditorScreen extends Screen {
         ModuleManager manager = FoxzeringClient.getModuleManager();
         List<HudModule> hudModules = manager != null ? manager.getHudModules() : List.of();
 
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
 
             HudModule handleTarget = selectedModule != null ? selectedModule : hoveredModule;
             if (handleTarget != null) {
@@ -472,7 +472,7 @@ public class HudEditorScreen extends Screen {
             }
 
             selectedModule = null;
-        } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+        } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
             HudModule hit = findModuleAt(hudModules, mx, my);
             if (hit != null) {
                 selectedModule = hit;
@@ -488,7 +488,7 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || selectedModule == null) {
+        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT || selectedModule == null) {
             return super.mouseDragged(event, deltaX, deltaY);
         }
 
@@ -511,7 +511,7 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             dragging = false;
             activeCorner = ResizeCorner.NONE;
             activeGuideX = Float.NaN;
@@ -522,7 +522,7 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == KeyCodes.KEY_ESCAPE) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             if (contextModule != null) {
                 contextModule = null;
                 return true;

@@ -149,7 +149,7 @@ public abstract class HudModule extends Module {
         return (int) Math.round(y * maxY);
     }
 
-    public void extractRenderState(GuiGraphicsExtractor graphics, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, float partialTick) {
     }
 
     protected void renderBackground(GuiGraphicsExtractor graphics, int rx, int ry, int rw, int rh) {

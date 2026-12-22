@@ -1,163 +1,337 @@
 package com.foxzeringc.client.ui.render;
 
+import com.mojang.blaze3d.opengl.GlDevice;
+import com.mojang.blaze3d.opengl.GlTexture;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import org.lwjgl.nanovg.NVGColor;
+import org.lwjgl.nanovg.NanoVG;
+import org.lwjgl.nanovg.NanoVGGL3;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.opengl.GL21;
+import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL33;
+import org.lwjgl.system.MemoryUtil;
 
-/** Backend-independent renderer (works on OpenGL and Vulkan). */
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
+
 public final class UiRenderer {
-    public static final int ALIGN_LEFT = 1, ALIGN_CENTER = 2, ALIGN_RIGHT = 4;
-    public static final int ALIGN_TOP = 8, ALIGN_MIDDLE = 16, ALIGN_BOTTOM = 32, ALIGN_BASELINE = 64;
-    private static final UiRenderer INSTANCE = new UiRenderer();
-    private GuiGraphicsExtractor g;
-    private float alpha = 1.0f;
 
-    public static UiRenderer getInstance() {
-        return INSTANCE;
+    public static final int ALIGN_LEFT = NanoVG.NVG_ALIGN_LEFT;
+    public static final int ALIGN_CENTER = NanoVG.NVG_ALIGN_CENTER;
+    public static final int ALIGN_RIGHT = NanoVG.NVG_ALIGN_RIGHT;
+    public static final int ALIGN_TOP = NanoVG.NVG_ALIGN_TOP;
+    public static final int ALIGN_MIDDLE = NanoVG.NVG_ALIGN_MIDDLE;
+    public static final int ALIGN_BOTTOM = NanoVG.NVG_ALIGN_BOTTOM;
+    public static final int ALIGN_BASELINE = NanoVG.NVG_ALIGN_BASELINE;
+
+    private static UiRenderer instance;
+
+    private long vg;
+    private boolean inFrame;
+
+    private final NVGColor tempColor = NVGColor.calloc();
+    private final float[] textBounds = new float[4];
+
+    private final IntBuffer prevViewport = MemoryUtil.memAllocInt(4);
+    private final IntBuffer prevScissorBox = MemoryUtil.memAllocInt(4);
+    private final ByteBuffer prevColorMask = MemoryUtil.memAlloc(4);
+
+    private int prevDrawFbo;
+    private int prevReadFbo;
+    private int prevVao;
+    private int prevProgram;
+    private int prevArrayBuffer;
+    private int prevElementBuffer;
+    private int prevPixelUnpackBuffer;
+    private int prevActiveTexture;
+    private int prevTexture2D;
+    private int prevSampler0;
+    private int prevUnpackAlignment;
+    private int prevUnpackRowLength;
+    private int prevUnpackSkipPixels;
+    private int prevUnpackSkipRows;
+    private boolean prevBlend;
+    private int prevBlendSrcRgb;
+    private int prevBlendDstRgb;
+    private int prevBlendSrcAlpha;
+    private int prevBlendDstAlpha;
+    private boolean prevCullFace;
+    private boolean prevDepthTest;
+    private boolean prevStencilTest;
+    private int prevStencilWritemask;
+    private boolean prevScissorTest;
+
+    private UiRenderer() {
     }
 
-    public void beginFrame(GuiGraphicsExtractor graphics, int width, int height, float pixelRatio) {
-        g = graphics;
-        alpha = 1.0f;
-        float scale = pixelRatio / (float) Minecraft.getInstance().getWindow().getGuiScale();
-        g.pose().pushMatrix();
-        g.pose().scale(scale, scale);
+    public static UiRenderer getInstance() {
+        if (instance == null) {
+            instance = new UiRenderer();
+        }
+        return instance;
+    }
+
+    private void ensureInitialized() {
+        if (vg != 0L) {
+            return;
+        }
+        vg = NanoVGGL3.nvgCreate(NanoVGGL3.NVG_ANTIALIAS);
+        if (vg == 0L) {
+            throw new IllegalStateException("Failed to create NanoVG GL3 context");
+        }
+        FontManager.init(vg);
+    }
+
+    public void beginFrame(int logicalWidth, int logicalHeight, float pixelRatio) {
+        ensureInitialized();
+        saveGlState();
+
+        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+        if (target != null && target.getColorTexture() instanceof GlTexture glTex
+                && RenderSystem.getDevice() instanceof GlDevice glDevice) {
+            int fbo = glTex.getFbo(glDevice.directStateAccess(), null);
+            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
+            GL11.glViewport(0, 0, target.width, target.height);
+        }
+
+        GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, 0);
+        GL33.glBindSampler(0, 0);
+
+        NanoVG.nvgBeginFrame(vg, logicalWidth, logicalHeight, pixelRatio);
+        inFrame = true;
     }
 
     public void endFrame() {
-        if (g != null) {
-            g.pose().popMatrix();
-            g = null;
+        if (!inFrame) {
+            return;
+        }
+        try {
+            GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, 0);
+            GL33.glBindSampler(0, 0);
+            NanoVG.nvgEndFrame(vg);
+        } finally {
+            inFrame = false;
+            restoreGlState();
         }
     }
 
-    private int tint(int argb, float coverage) {
-        int a = Math.round((argb >>> 24) * alpha * coverage);
-        return (a << 24) | (argb & 0xFFFFFF);
-    }
-
-    private void fill(int x1, int y1, int x2, int y2, int color) {
-        if (x2 > x1 && y2 > y1 && (color >>> 24) != 0) g.fill(x1, y1, x2, y2, color);
-    }
-
-    public void drawRect(float x, float y, float w, float h, int argb) {
-        fill(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), tint(argb, 1));
-    }
-
-    private static float inset(int row, int height, float radius) {
-        float d = radius - Math.min(row + 0.5f, height - row - 0.5f);
-        return d <= 0 ? 0 : radius - (float) Math.sqrt(Math.max(0, radius * radius - d * d));
+    public long getVg() {
+        ensureInitialized();
+        return vg;
     }
 
     public void drawRoundedRect(float x, float y, float w, float h, float radius, int argb) {
-        int left = Math.round(x), top = Math.round(y), width = Math.round(w), height = Math.round(h);
-        float r = Math.min(radius, Math.min(width, height) / 2f);
-        for (int row = 0; row < height; row++) {
-            float in = inset(row, height, r);
-            int whole = (int) Math.ceil(in);
-            fill(left + whole, top + row, left + width - whole, top + row + 1, tint(argb, 1));
-            if (whole > in) {
-                int edge = tint(argb, whole - in);
-                fill(left + whole - 1, top + row, left + whole, top + row + 1, edge);
-                fill(left + width - whole, top + row, left + width - whole + 1, top + row + 1, edge);
-            }
-        }
+        NanoVG.nvgBeginPath(vg);
+        NanoVG.nvgRoundedRect(vg, x, y, w, h, radius);
+        NanoVG.nvgFillColor(vg, color(argb));
+        NanoVG.nvgFill(vg);
     }
 
-    public void drawRoundedRectOutline(float x, float y, float w, float h, float radius, float stroke, int argb) {
-        int left = Math.round(x), top = Math.round(y), width = Math.round(w), height = Math.round(h);
-        int s = Math.max(1, Math.round(stroke)), color = tint(argb, 1);
-        float r = Math.min(radius, Math.min(width, height) / 2f);
-        for (int row = 0; row < height; row++) {
-            int in = Math.round(inset(row, height, r));
-            int next = Math.round(inset(row < height / 2 ? row - 1 : row + 1, height, r));
-            if (row < s || row >= height - s) {
-                fill(left + in, top + row, left + width - in, top + row + 1, color);
-            } else {
-                int run = Math.max(s, next - in);
-                fill(left + in, top + row, left + in + run, top + row + 1, color);
-                fill(left + width - in - run, top + row, left + width - in, top + row + 1, color);
-            }
-        }
+    public void drawRoundedRectOutline(float x, float y, float w, float h, float radius, float strokeWidth, int argb) {
+        NanoVG.nvgBeginPath(vg);
+        NanoVG.nvgRoundedRect(vg, x, y, w, h, radius);
+        NanoVG.nvgStrokeWidth(vg, strokeWidth);
+        NanoVG.nvgStrokeColor(vg, color(argb));
+        NanoVG.nvgStroke(vg);
+    }
+
+    public void drawRect(float x, float y, float w, float h, int argb) {
+        NanoVG.nvgBeginPath(vg);
+        NanoVG.nvgRect(vg, x, y, w, h);
+        NanoVG.nvgFillColor(vg, color(argb));
+        NanoVG.nvgFill(vg);
     }
 
     public void drawCircle(float cx, float cy, float radius, int argb) {
-        drawRoundedRect(cx - radius, cy - radius, radius * 2, radius * 2, radius, argb);
+        NanoVG.nvgBeginPath(vg);
+        NanoVG.nvgCircle(vg, cx, cy, radius);
+        NanoVG.nvgFillColor(vg, color(argb));
+        NanoVG.nvgFill(vg);
     }
 
-    public void drawCircleOutline(float cx, float cy, float radius, float stroke, int argb) {
-        drawRoundedRectOutline(cx - radius, cy - radius, radius * 2, radius * 2, radius, stroke, argb);
+    public void drawCircleOutline(float cx, float cy, float radius, float strokeWidth, int argb) {
+        NanoVG.nvgBeginPath(vg);
+        NanoVG.nvgCircle(vg, cx, cy, radius);
+        NanoVG.nvgStrokeWidth(vg, strokeWidth);
+        NanoVG.nvgStrokeColor(vg, color(argb));
+        NanoVG.nvgStroke(vg);
     }
 
-    public void drawLine(float x1, float y1, float x2, float y2, float stroke, int argb) {
-        float length = (float) Math.hypot(x2 - x1, y2 - y1);
-        int s = Math.max(1, Math.round(stroke));
-        g.pose().pushMatrix();
-        g.pose().translate(x1, y1);
-        g.pose().rotate((float) Math.atan2(y2 - y1, x2 - x1));
-        fill(0, -s / 2, Math.round(length), -s / 2 + s, tint(argb, 1));
-        g.pose().popMatrix();
-    }
-
-    private static Component styled(String font, String text) {
-        Identifier id = Identifier.fromNamespaceAndPath("foxzering-client", font);
-        return Component.literal(text).withStyle(Style.EMPTY.withFont(new FontDescription.Resource(id)));
+    public void drawLine(float x1, float y1, float x2, float y2, float strokeWidth, int argb) {
+        NanoVG.nvgBeginPath(vg);
+        NanoVG.nvgMoveTo(vg, x1, y1);
+        NanoVG.nvgLineTo(vg, x2, y2);
+        NanoVG.nvgStrokeWidth(vg, strokeWidth);
+        NanoVG.nvgStrokeColor(vg, color(argb));
+        NanoVG.nvgStroke(vg);
     }
 
     public void drawText(String font, float size, float x, float y, String text, int argb, int align) {
-        if (text == null || text.isEmpty()) return;
-        int color = tint(argb, 1);
-        if ((color >>> 24) == 0) return;
-        float width = measureText(font, size, text);
-        if ((align & ALIGN_CENTER) != 0) x -= width / 2;
-        if ((align & ALIGN_RIGHT) != 0) x -= width;
-        if ((align & ALIGN_MIDDLE) != 0) y -= size / 2;
-        if ((align & (ALIGN_BOTTOM | ALIGN_BASELINE)) != 0) y -= size;
-        g.pose().pushMatrix();
-        g.pose().translate(x, y);
-        g.pose().scale(size / 16f, size / 16f);
-        g.text(Minecraft.getInstance().font, styled(font, text), 0, 0, color, false);
-        g.pose().popMatrix();
+        if (text == null || text.isEmpty()) {
+            return;
+        }
+        NanoVG.nvgFontFace(vg, font);
+        NanoVG.nvgFontSize(vg, size);
+        NanoVG.nvgTextAlign(vg, align);
+        NanoVG.nvgFillColor(vg, color(argb));
+        NanoVG.nvgText(vg, x, y, text);
     }
 
     public float measureText(String font, float size, String text) {
-        if (text == null || text.isEmpty()) return 0;
-        return Minecraft.getInstance().font.width(styled(font, text)) * size / 16f;
-    }
-
-    /** Outline icon from textures/icon/<name>.png (white, tinted by argb). */
-    public void drawIcon(String name, float x, float y, int size, int argb) {
-        Identifier id = Identifier.fromNamespaceAndPath("foxzering-client", "textures/icon/" + name + ".png");
-        g.blit(RenderPipelines.GUI_TEXTURED, id, Math.round(x), Math.round(y), 0, 0, size, size, 96, 96, 96, 96, tint(argb, 1));
-    }
-
-    public void drawImage(Identifier id, float x, float y, float w, float h, int texW, int texH) {
-        g.blit(RenderPipelines.GUI_TEXTURED, id, Math.round(x), Math.round(y), 0, 0, Math.round(w), Math.round(h),
-                texW, texH, texW, texH, tint(0xFFFFFFFF, 1));
+        if (text == null || text.isEmpty()) {
+            return 0.0f;
+        }
+        ensureInitialized();
+        NanoVG.nvgFontFace(vg, font);
+        NanoVG.nvgFontSize(vg, size);
+        NanoVG.nvgTextAlign(vg, ALIGN_LEFT | ALIGN_TOP);
+        return NanoVG.nvgTextBounds(vg, 0.0f, 0.0f, text, textBounds);
     }
 
     public void pushScissor(float x, float y, float w, float h) {
-        g.enableScissor((int) x, (int) y, (int) (x + Math.max(0, w)), (int) (y + Math.max(0, h)));
+        NanoVG.nvgSave(vg);
+        NanoVG.nvgIntersectScissor(vg, x, y, Math.max(0.0f, w), Math.max(0.0f, h));
     }
 
     public void popScissor() {
-        g.disableScissor();
+        NanoVG.nvgRestore(vg);
     }
 
-    public void pushTransform(float a, float scale, float cx, float cy) {
-        alpha = AnimationUtil.clamp(a, 0.0f, 1.0f);
-        g.pose().pushMatrix();
-        g.pose().translate(cx, cy);
-        g.pose().scale(scale, scale);
-        g.pose().translate(-cx, -cy);
+    public void pushTransform(float alpha, float scale, float cx, float cy) {
+        NanoVG.nvgSave(vg);
+        NanoVG.nvgGlobalAlpha(vg, AnimationUtil.clamp(alpha, 0.0f, 1.0f));
+        if (Float.compare(scale, 1.0f) != 0) {
+            NanoVG.nvgTranslate(vg, cx, cy);
+            NanoVG.nvgScale(vg, scale, scale);
+            NanoVG.nvgTranslate(vg, -cx, -cy);
+        }
     }
 
     public void popTransform() {
-        g.pose().popMatrix();
-        alpha = 1.0f;
+        NanoVG.nvgRestore(vg);
+    }
+
+    public NVGColor color(int argb) {
+        float a = ((argb >>> 24) & 0xFF) / 255.0f;
+        float r = ((argb >>> 16) & 0xFF) / 255.0f;
+        float g = ((argb >>> 8) & 0xFF) / 255.0f;
+        float b = (argb & 0xFF) / 255.0f;
+        return NanoVG.nvgRGBAf(r, g, b, a, tempColor);
+    }
+
+    private void saveGlState() {
+        prevDrawFbo = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        prevReadFbo = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
+        prevProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+        prevArrayBuffer = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
+        prevElementBuffer = GL11.glGetInteger(GL15.GL_ELEMENT_ARRAY_BUFFER_BINDING);
+        prevPixelUnpackBuffer = GL11.glGetInteger(GL21.GL_PIXEL_UNPACK_BUFFER_BINDING);
+
+        prevActiveTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        prevTexture2D = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        prevSampler0 = GL11.glGetInteger(GL33.GL_SAMPLER_BINDING);
+
+        prevUnpackAlignment = GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT);
+        prevUnpackRowLength = GL11.glGetInteger(GL11.GL_UNPACK_ROW_LENGTH);
+        prevUnpackSkipPixels = GL11.glGetInteger(GL11.GL_UNPACK_SKIP_PIXELS);
+        prevUnpackSkipRows = GL11.glGetInteger(GL11.GL_UNPACK_SKIP_ROWS);
+
+        prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
+        prevBlendSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+        prevBlendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+        prevBlendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        prevBlendDstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
+
+        prevCullFace = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        prevDepthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        prevStencilTest = GL11.glIsEnabled(GL11.GL_STENCIL_TEST);
+        prevStencilWritemask = GL11.glGetInteger(GL11.GL_STENCIL_WRITEMASK);
+        prevScissorTest = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+
+        prevScissorBox.clear();
+        GL11.glGetIntegerv(GL11.GL_SCISSOR_BOX, prevScissorBox);
+
+        prevColorMask.clear();
+        GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, prevColorMask);
+
+        prevViewport.clear();
+        GL11.glGetIntegerv(GL11.GL_VIEWPORT, prevViewport);
+    }
+
+    private void restoreGlState() {
+        GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, prevDrawFbo);
+        GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevReadFbo);
+        GL20.glUseProgram(prevProgram);
+        GL30.glBindVertexArray(prevVao);
+        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, prevArrayBuffer);
+        GL15.glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, prevElementBuffer);
+        GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, prevPixelUnpackBuffer);
+
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, prevTexture2D);
+        GL33.glBindSampler(0, prevSampler0);
+        GL13.glActiveTexture(prevActiveTexture);
+
+        GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, prevUnpackAlignment);
+        GL11.glPixelStorei(GL11.GL_UNPACK_ROW_LENGTH, prevUnpackRowLength);
+        GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_PIXELS, prevUnpackSkipPixels);
+        GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_ROWS, prevUnpackSkipRows);
+
+        setGlCap(GL11.GL_BLEND, prevBlend);
+        GL14.glBlendFuncSeparate(prevBlendSrcRgb, prevBlendDstRgb, prevBlendSrcAlpha, prevBlendDstAlpha);
+
+        setGlCap(GL11.GL_CULL_FACE, prevCullFace);
+        setGlCap(GL11.GL_DEPTH_TEST, prevDepthTest);
+        setGlCap(GL11.GL_STENCIL_TEST, prevStencilTest);
+        GL11.glStencilMask(prevStencilWritemask);
+        setGlCap(GL11.GL_SCISSOR_TEST, prevScissorTest);
+
+        GL11.glScissor(
+                prevScissorBox.get(0),
+                prevScissorBox.get(1),
+                prevScissorBox.get(2),
+                prevScissorBox.get(3)
+        );
+        GL11.glColorMask(
+                prevColorMask.get(0) != 0,
+                prevColorMask.get(1) != 0,
+                prevColorMask.get(2) != 0,
+                prevColorMask.get(3) != 0
+        );
+        GL11.glViewport(
+                prevViewport.get(0),
+                prevViewport.get(1),
+                prevViewport.get(2),
+                prevViewport.get(3)
+        );
+    }
+
+    private static void setGlCap(int cap, boolean enabled) {
+        if (enabled) {
+            GL11.glEnable(cap);
+        } else {
+            GL11.glDisable(cap);
+        }
+    }
+
+    public void destroy() {
+        if (vg != 0L) {
+            NanoVGGL3.nvgDelete(vg);
+            vg = 0L;
+        }
+        tempColor.free();
+        MemoryUtil.memFree(prevViewport);
+        MemoryUtil.memFree(prevScissorBox);
+        MemoryUtil.memFree(prevColorMask);
+        FontManager.destroy();
     }
 }

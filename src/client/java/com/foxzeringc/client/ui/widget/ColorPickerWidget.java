@@ -1,11 +1,16 @@
 package com.foxzeringc.client.ui.widget;
 
-import com.foxzeringc.client.input.KeyCodes;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.foxzeringc.client.module.Setting;
 import com.foxzeringc.client.ui.render.AnimationUtil;
 import com.foxzeringc.client.ui.render.FontManager;
 import com.foxzeringc.client.ui.render.UiRenderer;
 import com.foxzeringc.client.ui.theme.Theme;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.nanovg.NVGColor;
+import org.lwjgl.nanovg.NVGPaint;
+import org.lwjgl.nanovg.NanoVG;
+import org.lwjgl.system.MemoryStack;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -219,16 +224,16 @@ public class ColorPickerWidget extends FoxzeringWidget {
         if (!editingHex) {
             return false;
         }
-        if (keyCode == KeyCodes.KEY_ENTER || keyCode == KeyCodes.KEY_KP_ENTER) {
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
             commitHexEdit();
             return true;
         }
-        if (keyCode == KeyCodes.KEY_ESCAPE) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             editingHex = false;
             selectAllHex = false;
             return true;
         }
-        if (keyCode == KeyCodes.KEY_BACKSPACE) {
+        if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
             if (selectAllHex) {
                 hexBuffer = "#";
                 selectAllHex = false;
@@ -288,29 +293,84 @@ public class ColorPickerWidget extends FoxzeringWidget {
     }
 
     private void drawSvBox(UiRenderer ui, float bx, float by, float bw, float bh, Theme.ThemePreset theme) {
-        for (int i = 0; i < (int) bw; i += 3) {
-            for (int j = 0; j < (int) bh; j += 3) {
-                ui.drawRect(bx + i, by + j, Math.min(3, bw - i), Math.min(3, bh - j), hsvToArgb(hue, i / bw, 1f - j / bh, 1f));
-            }
+        long vg = ui.getVg();
+        int pureHue = hsvToArgb(hue, 1f, 1f, 1f);
+
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            NVGColor white = fillNvgColor(NVGColor.malloc(stack), 0xFFFFFFFF);
+            NVGColor hueCol = fillNvgColor(NVGColor.malloc(stack), pureHue);
+            NVGColor transparent = fillNvgColor(NVGColor.malloc(stack), 0x00000000);
+            NVGColor black = fillNvgColor(NVGColor.malloc(stack), 0xFF000000);
+
+            NVGPaint horiz = NVGPaint.malloc(stack);
+            NanoVG.nvgLinearGradient(vg, bx, by, bx + bw, by, white, hueCol, horiz);
+            NanoVG.nvgBeginPath(vg);
+            NanoVG.nvgRoundedRect(vg, bx, by, bw, bh, 4f);
+            NanoVG.nvgFillPaint(vg, horiz);
+            NanoVG.nvgFill(vg);
+
+            NVGPaint vert = NVGPaint.malloc(stack);
+            NanoVG.nvgLinearGradient(vg, bx, by, bx, by + bh, transparent, black, vert);
+            NanoVG.nvgBeginPath(vg);
+            NanoVG.nvgRoundedRect(vg, bx, by, bw, bh, 4f);
+            NanoVG.nvgFillPaint(vg, vert);
+            NanoVG.nvgFill(vg);
         }
+
         ui.drawRoundedRectOutline(bx, by, bw, bh, 4f, 1f, theme.border());
-        ui.drawCircleOutline(bx + saturation * bw, by + (1f - value) * bh, 4.5f, 1.5f, 0xFFFFFFFF);
+
+        float cx = bx + saturation * bw;
+        float cy = by + (1f - value) * bh;
+        ui.drawCircleOutline(cx, cy, 4.5f, 1.5f, 0xFFFFFFFF);
+        ui.drawCircleOutline(cx, cy, 5.5f, 1f, 0xFF000000);
     }
 
     private void drawHueBar(UiRenderer ui, float hx, float hy, float hw, float hh, Theme.ThemePreset theme) {
-        for (int j = 0; j < (int) hh; j++) {
-            ui.drawRect(hx, hy + j, hw, 1, hsvToArgb(j * 360f / hh, 1f, 1f, 1f));
+        long vg = ui.getVg();
+        int[] stops = {0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000};
+        float segH = hh / 6f;
+
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            NVGColor c1 = NVGColor.malloc(stack);
+            NVGColor c2 = NVGColor.malloc(stack);
+            NVGPaint paint = NVGPaint.malloc(stack);
+            for (int i = 0; i < 6; i++) {
+                float y0 = hy + i * segH;
+                float y1 = y0 + segH;
+                fillNvgColor(c1, stops[i]);
+                fillNvgColor(c2, stops[i + 1]);
+                NanoVG.nvgLinearGradient(vg, hx, y0, hx, y1, c1, c2, paint);
+                NanoVG.nvgBeginPath(vg);
+                NanoVG.nvgRect(vg, hx, y0, hw, segH + 0.5f);
+                NanoVG.nvgFillPaint(vg, paint);
+                NanoVG.nvgFill(vg);
+            }
         }
+
         ui.drawRoundedRectOutline(hx, hy, hw, hh, 3f, 1f, theme.border());
-        ui.drawRoundedRect(hx - 1f, hy + (hue / 360f) * hh - 2f, hw + 2f, 4f, 1.5f, 0xFFFFFFFF);
+
+        float iy = hy + (hue / 360f) * hh;
+        ui.drawRoundedRect(hx - 1f, iy - 2f, hw + 2f, 4f, 1.5f, 0xFFFFFFFF);
+        ui.drawRoundedRectOutline(hx - 1f, iy - 2f, hw + 2f, 4f, 1.5f, 1f, 0xFF000000);
     }
 
     private void drawAlphaBar(UiRenderer ui, float ax, float ay, float aw, float ah, Theme.ThemePreset theme) {
         drawCheckerboardRect(ui, ax, ay, aw, ah, 3f, theme);
 
+        long vg = ui.getVg();
         int rgb = hsvToArgb(hue, saturation, value, 0f) & 0x00FFFFFF;
-        for (int i = 0; i < (int) aw; i++) {
-            ui.drawRect(ax + i, ay, 1, ah, ((int) (255 * i / aw) << 24) | rgb);
+        int transparent = rgb;
+        int opaque = 0xFF000000 | rgb;
+
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            NVGColor c0 = fillNvgColor(NVGColor.malloc(stack), transparent);
+            NVGColor c1 = fillNvgColor(NVGColor.malloc(stack), opaque);
+            NVGPaint paint = NVGPaint.malloc(stack);
+            NanoVG.nvgLinearGradient(vg, ax, ay, ax + aw, ay, c0, c1, paint);
+            NanoVG.nvgBeginPath(vg);
+            NanoVG.nvgRoundedRect(vg, ax, ay, aw, ah, 3f);
+            NanoVG.nvgFillPaint(vg, paint);
+            NanoVG.nvgFill(vg);
         }
 
         ui.drawRoundedRectOutline(ax, ay, aw, ah, 3f, 1f, theme.border());
@@ -416,6 +476,14 @@ public class ColorPickerWidget extends FoxzeringWidget {
         int gi = Math.round(AnimationUtil.clamp(g, 0f, 1f) * 255f);
         int bi = Math.round(AnimationUtil.clamp(b, 0f, 1f) * 255f);
         return (ai << 24) | (ri << 16) | (gi << 8) | bi;
+    }
+
+    private static NVGColor fillNvgColor(NVGColor out, int argb) {
+        out.r(((argb >>> 16) & 0xFF) / 255f);
+        out.g(((argb >>> 8) & 0xFF) / 255f);
+        out.b((argb & 0xFF) / 255f);
+        out.a(((argb >>> 24) & 0xFF) / 255f);
+        return out;
     }
 
     private static String formatHex(int argb) {

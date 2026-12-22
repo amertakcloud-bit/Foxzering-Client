@@ -2,7 +2,6 @@ package com.foxzeringc.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.foxzeringc.client.config.ConfigManager;
-import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.module.Module;
 import com.foxzeringc.client.module.ModuleManager;
 import com.foxzeringc.client.module.hud.HudRenderer;
@@ -49,7 +48,7 @@ public final class FoxzeringClient implements ClientModInitializer {
         configManager = new ConfigManager(moduleManager);
         configManager.load();
 
-        registerKeyMappings();
+        registerKeyBindings();
         HudRenderer.registerRenderCallback();
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
@@ -60,33 +59,33 @@ public final class FoxzeringClient implements ClientModInitializer {
                 configManager.getActiveProfile(), Theme.getActive().name());
     }
 
-    private static void registerKeyMappings() {
+    private static void registerKeyBindings() {
         settingsGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.foxzering.settings_gui",
+                "key.foxzering-client.settings_gui",
                 InputConstants.Type.KEYBOARD,
-                KeyCodes.KEY_RIGHT_SHIFT,
+                InputConstants.KEY_RSHIFT,
                 KEY_CATEGORY
         ));
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.foxzering.hud_editor",
+                "key.foxzering-client.hud_editor",
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.getValue(),
                 KEY_CATEGORY
         ));
         zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.foxzering.zoom",
+                "key.foxzering-client.zoom",
                 InputConstants.Type.KEYBOARD,
-                KeyCodes.KEY_C,
+                InputConstants.KEY_C,
                 KEY_CATEGORY
         ));
         toggleSprintKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.foxzering.toggle_sprint",
+                "key.foxzering-client.toggle_sprint",
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.getValue(),
                 KEY_CATEGORY
         ));
         profileSwitchKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.foxzering.profile_switch",
+                "key.foxzering-client.profile_switch",
                 InputConstants.Type.KEYBOARD,
                 InputConstants.UNKNOWN.getValue(),
                 KEY_CATEGORY

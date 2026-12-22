@@ -40,7 +40,7 @@ public final class ConfigManager {
     private static final DateTimeFormatter CORRUPT_TIMESTAMP =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC);
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("foxzering");
+    private static final Logger LOGGER = LoggerFactory.getLogger("foxzering-client");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final ModuleManager moduleManager;
@@ -51,7 +51,7 @@ public final class ConfigManager {
     private String activeProfile = DEFAULT_PROFILE;
 
     public ConfigManager(ModuleManager moduleManager) {
-        this(moduleManager, Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("foxzering"));
+        this(moduleManager, Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("foxzering-client"));
     }
 
     public ConfigManager(ModuleManager moduleManager, Path baseDir) {

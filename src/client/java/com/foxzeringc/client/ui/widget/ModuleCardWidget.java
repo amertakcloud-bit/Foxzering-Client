@@ -5,6 +5,7 @@ import com.foxzeringc.client.ui.render.AnimationUtil;
 import com.foxzeringc.client.ui.render.FontManager;
 import com.foxzeringc.client.ui.render.UiRenderer;
 import com.foxzeringc.client.ui.theme.Theme;
+import org.lwjgl.nanovg.NanoVG;
 
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -138,8 +139,45 @@ public class ModuleCardWidget extends FoxzeringWidget {
     }
 
     private static void drawGearIcon(UiRenderer ui, float cx, float cy, float outerRadius, int argb) {
-        int size = Math.round(outerRadius * 2);
-        ui.drawIcon("settings", cx - outerRadius, cy - outerRadius, size, argb);
+        long vg = ui.getVg();
+        int teeth = 8;
+        float innerRadius = outerRadius * 0.72f;
+        float holeRadius = outerRadius * 0.34f;
+        double step = (Math.PI * 2.0) / teeth;
+
+        NanoVG.nvgBeginPath(vg);
+        for (int i = 0; i < teeth; i++) {
+            double base = i * step;
+            double a0 = base - step * 0.22;
+            double a1 = base - step * 0.14;
+            double a2 = base + step * 0.14;
+            double a3 = base + step * 0.22;
+
+            float x0 = cx + (float) (Math.cos(a0) * innerRadius);
+            float y0 = cy + (float) (Math.sin(a0) * innerRadius);
+            float x1 = cx + (float) (Math.cos(a1) * outerRadius);
+            float y1 = cy + (float) (Math.sin(a1) * outerRadius);
+            float x2 = cx + (float) (Math.cos(a2) * outerRadius);
+            float y2 = cy + (float) (Math.sin(a2) * outerRadius);
+            float x3 = cx + (float) (Math.cos(a3) * innerRadius);
+            float y3 = cy + (float) (Math.sin(a3) * innerRadius);
+
+            if (i == 0) {
+                NanoVG.nvgMoveTo(vg, x0, y0);
+            } else {
+                NanoVG.nvgLineTo(vg, x0, y0);
+            }
+            NanoVG.nvgLineTo(vg, x1, y1);
+            NanoVG.nvgLineTo(vg, x2, y2);
+            NanoVG.nvgLineTo(vg, x3, y3);
+        }
+        NanoVG.nvgClosePath(vg);
+
+        NanoVG.nvgCircle(vg, cx, cy, holeRadius);
+        NanoVG.nvgPathWinding(vg, NanoVG.NVG_HOLE);
+
+        NanoVG.nvgFillColor(vg, ui.color(argb));
+        NanoVG.nvgFill(vg);
     }
 
     private static String truncateText(UiRenderer ui, String font, float size, String text, float maxWidth) {

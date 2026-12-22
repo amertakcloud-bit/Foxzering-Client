@@ -47,13 +47,13 @@ public final class HudRenderer {
         callbackRegistered = true;
         HudElementRegistry.addLast(
                 FoxzeringClient.id("hud_overlay"),
-                (guiGraphics, deltaTracker) -> renderAll(guiGraphics)
+                (guiGraphics, deltaTracker) -> renderAll()
         );
     }
 
-    private static void renderAll(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
+    private static void renderAll() {
         Minecraft client = Minecraft.getInstance();
-        if (client == null || client.gui.hud.isHidden()) {
+        if (client == null || client.options.hideGui) {
             return;
         }
         if (client.gui.screen() != null && HUD_EDITOR_SCREEN_CLASS.equals(client.gui.screen().getClass().getName())) {
@@ -87,7 +87,7 @@ public final class HudRenderer {
 
         float dt = FRAME_TIMER.tick();
         UiRenderer ui = UiRenderer.getInstance();
-        ui.beginFrame(graphics, screenW, screenH, pixelRatio);
+        ui.beginFrame(screenW, screenH, pixelRatio);
         try {
             for (int i = 0, size = hudModules.size(); i < size; i++) {
                 HudModule module = hudModules.get(i);

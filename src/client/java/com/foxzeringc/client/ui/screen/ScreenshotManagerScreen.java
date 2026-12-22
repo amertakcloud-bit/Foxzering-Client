@@ -1,10 +1,9 @@
 package com.foxzeringc.client.ui.screen;
 
-import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
-import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.ui.render.AnimationUtil;
 import com.foxzeringc.client.ui.render.FontManager;
 import com.foxzeringc.client.ui.render.UiRenderer;
@@ -17,6 +16,11 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.nanovg.NVGPaint;
+import org.lwjgl.nanovg.NanoVG;
+import org.lwjgl.nanovg.NanoVGGL3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -71,6 +75,7 @@ public class ScreenshotManagerScreen extends Screen {
 
         Identifier textureId;
         DynamicTexture dynamicTexture;
+        int nvgImageHandle = -1;
         int imageWidth;
         int imageHeight;
         boolean loadAttempted;
@@ -217,7 +222,7 @@ public class ScreenshotManagerScreen extends Screen {
         entries.addAll(found);
     }
 
-    private void loadPendingThumbnails() {
+    private void loadPendingThumbnails(long vg) {
         if (disposed || minecraft == null) {
             return;
         }
@@ -225,13 +230,13 @@ public class ScreenshotManagerScreen extends Screen {
         for (int i = 0; i < entries.size() && loadedThisFrame < MAX_UPLOADS_PER_FRAME; i++) {
             ScreenshotEntry entry = entries.get(i);
             if (!entry.loadAttempted) {
-                loadThumbnail(entry, i);
+                loadThumbnail(vg, entry, i);
                 loadedThisFrame++;
             }
         }
     }
 
-    private void loadThumbnail(ScreenshotEntry entry, int index) {
+    private void loadThumbnail(long vg, ScreenshotEntry entry, int index) {
         entry.loadAttempted = true;
         if (!Files.isRegularFile(entry.path)) {
             entry.loadFailed = true;
@@ -249,13 +254,20 @@ public class ScreenshotManagerScreen extends Screen {
             }
 
             Identifier id = Identifier.fromNamespaceAndPath("foxzering-client", "screenshot_thumb_" + index + "_" + System.nanoTime());
-            DynamicTexture dynTex = new DynamicTexture(() -> "foxzering_screenshot_" + index, image);
+            DynamicTexture dynTex = new DynamicTexture(() -> "foxzering-client_screenshot_" + index, image);
             minecraft.getTextureManager().register(id, dynTex);
 
             entry.textureId = id;
             entry.dynamicTexture = dynTex;
             entry.imageWidth = w;
             entry.imageHeight = h;
+
+            if (dynTex.getTexture() instanceof GlTexture glTex) {
+                entry.nvgImageHandle = NanoVGGL3.nvglCreateImageFromHandle(
+                        vg, glTex.glId(), w, h, NanoVGGL3.NVG_IMAGE_NODELETE);
+            } else {
+                entry.loadFailed = true;
+            }
         } catch (Throwable t) {
             LOGGER.warn("Failed to load screenshot thumbnail {}", entry.fileName, t);
             entry.loadFailed = true;
@@ -270,6 +282,13 @@ public class ScreenshotManagerScreen extends Screen {
     }
 
     private void releaseEntryTexture(ScreenshotEntry entry) {
+        if (entry.nvgImageHandle != -1) {
+            long vg = UiRenderer.getInstance().getVg();
+            if (vg != 0L) {
+                NanoVG.nvgDeleteImage(vg, entry.nvgImageHandle);
+            }
+            entry.nvgImageHandle = -1;
+        }
         if (entry.textureId != null && minecraft != null) {
             minecraft.getTextureManager().release(entry.textureId);
             entry.textureId = null;
@@ -322,9 +341,9 @@ public class ScreenshotManagerScreen extends Screen {
 
         Theme.ThemePreset theme = Theme.getActive();
         UiRenderer ui = UiRenderer.getInstance();
-        ui.beginFrame(graphics, logicalWidth, logicalHeight, pixelRatio);
+        ui.beginFrame(logicalWidth, logicalHeight, pixelRatio);
         try {
-            loadPendingThumbnails();
+            loadPendingThumbnails(ui.getVg());
 
             ui.drawRect(0f, 0f, logicalWidth, logicalHeight, withAlpha(0xFF000000, openT * 0.55f));
 
@@ -433,8 +452,8 @@ public class ScreenshotManagerScreen extends Screen {
             float imgW = cardW - imgPad * 2f;
             float imgH = thumbH - imgPad;
 
-            if (entry.textureId != null) {
-                drawImageCover(ui, entry.textureId, entry.imageWidth, entry.imageHeight,
+            if (entry.nvgImageHandle != -1) {
+                drawImageCover(ui.getVg(), entry.nvgImageHandle, entry.imageWidth, entry.imageHeight,
                         imgX, imgY, imgW, imgH, 4f);
             } else {
                 ui.drawRoundedRect(imgX, imgY, imgW, imgH, 4f, theme.surfaceElevated());
@@ -475,7 +494,7 @@ public class ScreenshotManagerScreen extends Screen {
         ui.drawRoundedRect(imgBoxX, imgBoxY, imgBoxW, imgBoxH, CARD_RADIUS, theme.surface());
         ui.drawRoundedRectOutline(imgBoxX, imgBoxY, imgBoxW, imgBoxH, CARD_RADIUS, 1f, theme.border());
 
-        if (entry.textureId != null && entry.imageWidth > 0 && entry.imageHeight > 0) {
+        if (entry.nvgImageHandle != -1 && entry.imageWidth > 0 && entry.imageHeight > 0) {
             float innerPad = 10f;
             float availW = Math.max(1f, imgBoxW - innerPad * 2f);
             float availH = Math.max(1f, imgBoxH - innerPad * 2f);
@@ -484,7 +503,7 @@ public class ScreenshotManagerScreen extends Screen {
             float drawH = entry.imageHeight * scale;
             float drawX = imgBoxX + (imgBoxW - drawW) * 0.5f;
             float drawY = imgBoxY + (imgBoxH - drawH) * 0.5f;
-            drawImageContain(ui, entry.textureId, drawX, drawY, drawW, drawH, 4f);
+            drawImageContain(ui.getVg(), entry.nvgImageHandle, drawX, drawY, drawW, drawH, 4f);
         } else {
             ui.drawText(FontManager.MONO_REGULAR, 12f, imgBoxX + imgBoxW * 0.5f, imgBoxY + imgBoxH * 0.5f,
                     entry.loadFailed ? "Failed to decode screenshot" : "Loading preview...",
@@ -520,20 +539,36 @@ public class ScreenshotManagerScreen extends Screen {
         }
     }
 
-    private void drawImageCover(UiRenderer ui, Identifier image, int imgW, int imgH,
+    private void drawImageCover(long vg, int imageHandle, int imgW, int imgH,
                                 float x, float y, float w, float h, float radius) {
         if (imgW <= 0 || imgH <= 0 || w <= 0 || h <= 0) {
             return;
         }
         float scale = Math.max(w / imgW, h / imgH);
-        ui.pushScissor(x, y, w, h);
-        ui.drawImage(image, x + (w - imgW * scale) * 0.5f, y + (h - imgH * scale) * 0.5f, imgW * scale, imgH * scale, imgW, imgH);
-        ui.popScissor();
+        float drawW = imgW * scale;
+        float drawH = imgH * scale;
+        float drawX = x + (w - drawW) * 0.5f;
+        float drawY = y + (h - drawH) * 0.5f;
+
+        try (NVGPaint paint = NVGPaint.calloc()) {
+            NanoVG.nvgImagePattern(vg, drawX, drawY, drawW, drawH, 0f, imageHandle, 1.0f, paint);
+            NanoVG.nvgBeginPath(vg);
+            NanoVG.nvgRoundedRect(vg, x, y, w, h, radius);
+            NanoVG.nvgFillPaint(vg, paint);
+            NanoVG.nvgFill(vg);
+        }
     }
 
-    private void drawImageContain(UiRenderer ui, Identifier image, float x, float y, float w, float h, float radius) {
-        if (w > 0 && h > 0) {
-            ui.drawImage(image, x, y, w, h, Math.round(w), Math.round(h));
+    private void drawImageContain(long vg, int imageHandle, float x, float y, float w, float h, float radius) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        try (NVGPaint paint = NVGPaint.calloc()) {
+            NanoVG.nvgImagePattern(vg, x, y, w, h, 0f, imageHandle, 1.0f, paint);
+            NanoVG.nvgBeginPath(vg);
+            NanoVG.nvgRoundedRect(vg, x, y, w, h, radius);
+            NanoVG.nvgFillPaint(vg, paint);
+            NanoVG.nvgFill(vg);
         }
     }
 
@@ -581,7 +616,7 @@ public class ScreenshotManagerScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
 
@@ -598,7 +633,7 @@ public class ScreenshotManagerScreen extends Screen {
                     Files.createDirectories(screenshotsDir);
                 } catch (IOException ignored) {
                 }
-                Blaze3D.openPath(screenshotsDir);
+                Util.getPlatform().openFile(screenshotsDir.toFile());
             }
             return true;
         }
@@ -662,7 +697,7 @@ public class ScreenshotManagerScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == KeyCodes.KEY_ESCAPE) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             if (confirmDelete) {
                 confirmDelete = false;
             } else if (selectedEntry != null) {

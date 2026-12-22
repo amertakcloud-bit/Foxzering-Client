@@ -1,11 +1,9 @@
 package com.foxzeringc.client.ui.screen;
 
-import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.foxzeringc.client.FoxzeringClient;
 import com.foxzeringc.client.config.ConfigManager;
-import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.module.Module;
 import com.foxzeringc.client.module.ModuleManager;
 import com.foxzeringc.client.module.Setting;
@@ -27,6 +25,8 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -253,7 +253,7 @@ public class FoxzeringSettingsScreen extends Screen {
 
         Theme.ThemePreset theme = Theme.getActive();
         UiRenderer ui = UiRenderer.getInstance();
-        ui.beginFrame(graphics, logicalWidth, logicalHeight, pixelRatio);
+        ui.beginFrame(logicalWidth, logicalHeight, pixelRatio);
         try {
 
             ui.drawRect(0f, 0f, logicalWidth, logicalHeight, withAlpha(0xFF000000, openT * 0.55f));
@@ -317,13 +317,9 @@ public class FoxzeringSettingsScreen extends Screen {
                 ui.drawRoundedRect(itemX, itemY, itemW, SIDEBAR_ITEM_HEIGHT, 6f, theme.surfaceElevated());
             }
 
-            String[] icons = {"grid", "hud", "eye", "bolt", "palette", "user", "settings"};
-            ui.drawIcon(icons[i], itemX + 8f, itemY + (SIDEBAR_ITEM_HEIGHT - 16f) * 0.5f, 16,
-                    isActive ? theme.accent() : theme.textSecondary());
-
             int textColor = isActive ? theme.accent() : (hovered ? theme.textPrimary() : theme.textSecondary());
             String font = isActive ? FontManager.INTER_MEDIUM : FontManager.INTER_REGULAR;
-            ui.drawText(font, 12.5f, itemX + 30f, itemY + SIDEBAR_ITEM_HEIGHT * 0.5f,
+            ui.drawText(font, 12.5f, itemX + 14f, itemY + SIDEBAR_ITEM_HEIGHT * 0.5f,
                     tab.getLabel(), textColor, UiRenderer.ALIGN_LEFT | UiRenderer.ALIGN_MIDDLE);
         }
 
@@ -737,7 +733,7 @@ public class FoxzeringSettingsScreen extends Screen {
         ui.drawText(FontManager.INTER_SEMIBOLD, 14f, innerX + 16f, y + 24f, "Foxzering Client",
                 theme.textPrimary(), UiRenderer.ALIGN_LEFT | UiRenderer.ALIGN_MIDDLE);
         ui.drawText(FontManager.MONO_REGULAR, 11.5f, innerX + 16f, y + 48f,
-                "Minecraft 26.3  |  Fabric Loader",
+                "Minecraft 1.21.11  |  Fabric Loader  |  LWJGL NanoVG",
                 theme.textSecondary(), UiRenderer.ALIGN_LEFT | UiRenderer.ALIGN_MIDDLE);
         ui.drawText(FontManager.MONO_REGULAR, 11.5f, innerX + 16f, y + 70f,
                 "Modules: " + (manager != null ? manager.getAll().size() : 0)
@@ -745,7 +741,7 @@ public class FoxzeringSettingsScreen extends Screen {
                         + "  |  Theme: " + theme.name(),
                 theme.textSecondary(), UiRenderer.ALIGN_LEFT | UiRenderer.ALIGN_MIDDLE);
         ui.drawText(FontManager.MONO_REGULAR, 10.5f, innerX + 16f, y + 96f,
-                "Config Dir: " + (config != null ? config.getBaseDir().toString() : "config/foxzering"),
+                "Config Dir: " + (config != null ? config.getBaseDir().toString() : "config/foxzering-client"),
                 theme.textMuted(), UiRenderer.ALIGN_LEFT | UiRenderer.ALIGN_MIDDLE);
 
         y += infoH + 16f;
@@ -908,7 +904,7 @@ public class FoxzeringSettingsScreen extends Screen {
             if (openFolderBtnRect.contains(mx, my)) {
                 ConfigManager config = FoxzeringClient.getConfigManager();
                 if (config != null) {
-                    Blaze3D.openPath(config.getBaseDir());
+                    Util.getPlatform().openFile(config.getBaseDir().toFile());
                 }
                 return true;
             }
@@ -1044,7 +1040,7 @@ public class FoxzeringSettingsScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
-        int scanCode = 0;
+        int scanCode = event.scancode();
         int modifiers = event.modifiers();
 
         if (activeTab.isModuleTab() && selectedModule != null) {
@@ -1061,12 +1057,12 @@ public class FoxzeringSettingsScreen extends Screen {
         }
 
         if (searchFocused) {
-            if (keyCode == KeyCodes.KEY_BACKSPACE && !searchQuery.isEmpty()) {
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !searchQuery.isEmpty()) {
                 searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
                 rebuildModuleCards();
                 return true;
             }
-            if (keyCode == KeyCodes.KEY_ESCAPE) {
+            if (keyCode == InputConstants.KEY_ESCAPE) {
                 if (!searchQuery.isEmpty()) {
                     searchQuery = "";
                     rebuildModuleCards();
@@ -1075,7 +1071,7 @@ public class FoxzeringSettingsScreen extends Screen {
                 }
                 return true;
             }
-            if (keyCode == KeyCodes.KEY_ENTER || keyCode == KeyCodes.KEY_KP_ENTER) {
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
                 searchFocused = false;
                 return true;
             }
@@ -1083,25 +1079,25 @@ public class FoxzeringSettingsScreen extends Screen {
         }
 
         if (newProfileFocused) {
-            if (keyCode == KeyCodes.KEY_BACKSPACE && !newProfileName.isEmpty()) {
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !newProfileName.isEmpty()) {
                 newProfileName = newProfileName.substring(0, newProfileName.length() - 1);
                 return true;
             }
-            if (keyCode == KeyCodes.KEY_ENTER || keyCode == KeyCodes.KEY_KP_ENTER) {
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
                 ConfigManager config = FoxzeringClient.getConfigManager();
                 if (config != null) {
                     createNewProfile(config);
                 }
                 return true;
             }
-            if (keyCode == KeyCodes.KEY_ESCAPE) {
+            if (keyCode == InputConstants.KEY_ESCAPE) {
                 newProfileFocused = false;
                 return true;
             }
             return true;
         }
 
-        if (keyCode == KeyCodes.KEY_ESCAPE) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             if (selectedModule != null) {
                 selectedModule = null;
                 detailScroller.reset();
@@ -1120,7 +1116,7 @@ public class FoxzeringSettingsScreen extends Screen {
             return super.charTyped(event);
         }
         char ch = (char) event.codepoint();
-        int modifiers = 0;
+        int modifiers = event.modifiers();
 
         if (activeTab.isModuleTab() && selectedModule != null) {
             for (int i = 0; i < settingRows.size(); i++) {

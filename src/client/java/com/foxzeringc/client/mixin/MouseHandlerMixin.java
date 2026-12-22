@@ -1,11 +1,11 @@
 package com.foxzeringc.client.mixin;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.foxzeringc.client.module.hud.CpsModule;
 import com.foxzeringc.client.module.qol.ZoomModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
+import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,7 +26,7 @@ public final class MouseHandlerMixin {
 
     @Inject(method = "onButton(JLnet/minecraft/client/input/MouseButtonInfo;I)V", at = @At("HEAD"))
     private void foxzering$onMouseButton(long window, MouseButtonInfo buttonInfo, int action, CallbackInfo ci) {
-        if (action != InputConstants.PRESS) {
+        if (action != GLFW.GLFW_PRESS) {
             return;
         }
         Minecraft client = Minecraft.getInstance();
@@ -34,9 +34,9 @@ public final class MouseHandlerMixin {
             return;
         }
         int button = buttonInfo.button();
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             CpsModule.recordLeftClick();
-        } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+        } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
             CpsModule.recordRightClick();
         }
     }

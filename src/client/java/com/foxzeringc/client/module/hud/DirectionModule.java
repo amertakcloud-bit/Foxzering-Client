@@ -37,7 +37,7 @@ public final class DirectionModule extends HudModule {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, float partialTick) {
 
     }
 
