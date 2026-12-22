@@ -1,6 +1,7 @@
 package com.foxzeringc.client.ui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.Window;
 import com.foxzeringc.client.FoxzeringClient;
 import com.foxzeringc.client.config.ConfigManager;
@@ -1060,12 +1061,12 @@ public class FoxzeringSettingsScreen extends Screen {
         }
 
         if (searchFocused) {
-            if (keyCode == InputConstants.KEY_BACKSPACE && !searchQuery.isEmpty()) {
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !searchQuery.isEmpty()) {
                 searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
                 rebuildModuleCards();
                 return true;
             }
-            if (keyCode == InputConstants.KEY_ESCAPE) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
                 if (!searchQuery.isEmpty()) {
                     searchQuery = "";
                     rebuildModuleCards();
@@ -1074,7 +1075,7 @@ public class FoxzeringSettingsScreen extends Screen {
                 }
                 return true;
             }
-            if (keyCode == InputConstants.KEY_ENTER || keyCode == InputConstants.KEY_KP_ENTER) {
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
                 searchFocused = false;
                 return true;
             }
@@ -1082,25 +1083,25 @@ public class FoxzeringSettingsScreen extends Screen {
         }
 
         if (newProfileFocused) {
-            if (keyCode == InputConstants.KEY_BACKSPACE && !newProfileName.isEmpty()) {
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !newProfileName.isEmpty()) {
                 newProfileName = newProfileName.substring(0, newProfileName.length() - 1);
                 return true;
             }
-            if (keyCode == InputConstants.KEY_ENTER || keyCode == InputConstants.KEY_KP_ENTER) {
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
                 ConfigManager config = FoxzeringClient.getConfigManager();
                 if (config != null) {
                     createNewProfile(config);
                 }
                 return true;
             }
-            if (keyCode == InputConstants.KEY_ESCAPE) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
                 newProfileFocused = false;
                 return true;
             }
             return true;
         }
 
-        if (keyCode == InputConstants.KEY_ESCAPE) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             if (selectedModule != null) {
                 selectedModule = null;
                 detailScroller.reset();

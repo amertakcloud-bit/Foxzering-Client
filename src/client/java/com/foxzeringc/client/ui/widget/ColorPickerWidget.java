@@ -1,6 +1,7 @@
 package com.foxzeringc.client.ui.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import com.foxzeringc.client.module.Setting;
 import com.foxzeringc.client.ui.render.AnimationUtil;
 import com.foxzeringc.client.ui.render.FontManager;
@@ -219,16 +220,16 @@ public class ColorPickerWidget extends FoxzeringWidget {
         if (!editingHex) {
             return false;
         }
-        if (keyCode == InputConstants.KEY_ENTER || keyCode == InputConstants.KEY_KP_ENTER) {
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
             commitHexEdit();
             return true;
         }
-        if (keyCode == InputConstants.KEY_ESCAPE) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             editingHex = false;
             selectAllHex = false;
             return true;
         }
-        if (keyCode == InputConstants.KEY_BACKSPACE) {
+        if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
             if (selectAllHex) {
                 hexBuffer = "#";
                 selectAllHex = false;

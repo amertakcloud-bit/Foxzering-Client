@@ -2,6 +2,7 @@ package com.foxzeringc.client.module;
 
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -270,16 +271,16 @@ public abstract class Setting<T> {
                 return name.toUpperCase();
             }
             return switch (key) {
-                case InputConstants.KEY_RIGHT_SHIFT -> "RSHIFT";
-                case InputConstants.KEY_LEFT_SHIFT -> "LSHIFT";
-                case InputConstants.KEY_RIGHT_CONTROL -> "RCTRL";
-                case InputConstants.KEY_LEFT_CONTROL -> "LCTRL";
-                case InputConstants.KEY_RIGHT_ALT -> "RALT";
-                case InputConstants.KEY_LEFT_ALT -> "LALT";
-                case InputConstants.KEY_SPACE -> "SPACE";
-                case InputConstants.KEY_TAB -> "TAB";
-                case InputConstants.KEY_ENTER -> "ENTER";
-                case InputConstants.KEY_ESCAPE -> "ESC";
+                case GLFW.GLFW_KEY_RIGHT_SHIFT -> "RSHIFT";
+                case GLFW.GLFW_KEY_LEFT_SHIFT -> "LSHIFT";
+                case GLFW.GLFW_KEY_RIGHT_CONTROL -> "RCTRL";
+                case GLFW.GLFW_KEY_LEFT_CONTROL -> "LCTRL";
+                case GLFW.GLFW_KEY_RIGHT_ALT -> "RALT";
+                case GLFW.GLFW_KEY_LEFT_ALT -> "LALT";
+                case GLFW.GLFW_KEY_SPACE -> "SPACE";
+                case GLFW.GLFW_KEY_TAB -> "TAB";
+                case GLFW.GLFW_KEY_ENTER -> "ENTER";
+                case GLFW.GLFW_KEY_ESCAPE -> "ESC";
                 default -> "KEY_" + key;
             };
         }

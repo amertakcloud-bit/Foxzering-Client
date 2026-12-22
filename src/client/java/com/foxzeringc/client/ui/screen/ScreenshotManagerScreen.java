@@ -1,6 +1,7 @@
 package com.foxzeringc.client.ui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 import com.foxzeringc.client.ui.render.AnimationUtil;
@@ -661,7 +662,7 @@ public class ScreenshotManagerScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_ESCAPE) {
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             if (confirmDelete) {
                 confirmDelete = false;
             } else if (selectedEntry != null) {
