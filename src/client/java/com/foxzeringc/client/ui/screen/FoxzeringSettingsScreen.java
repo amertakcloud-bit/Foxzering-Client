@@ -1,10 +1,10 @@
 package com.foxzeringc.client.ui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.Window;
 import com.foxzeringc.client.FoxzeringClient;
 import com.foxzeringc.client.config.ConfigManager;
+import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.module.Module;
 import com.foxzeringc.client.module.ModuleManager;
 import com.foxzeringc.client.module.Setting;
@@ -908,7 +908,7 @@ public class FoxzeringSettingsScreen extends Screen {
             if (openFolderBtnRect.contains(mx, my)) {
                 ConfigManager config = FoxzeringClient.getConfigManager();
                 if (config != null) {
-                    Util.getPlatform().openFile(config.getBaseDir().toFile());
+                    Util.getPlatform().openPath(config.getBaseDir());
                 }
                 return true;
             }
@@ -1044,7 +1044,7 @@ public class FoxzeringSettingsScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
-        int scanCode = event.scancode();
+        int scanCode = 0;
         int modifiers = event.modifiers();
 
         if (activeTab.isModuleTab() && selectedModule != null) {
@@ -1061,12 +1061,12 @@ public class FoxzeringSettingsScreen extends Screen {
         }
 
         if (searchFocused) {
-            if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !searchQuery.isEmpty()) {
+            if (keyCode == KeyCodes.KEY_BACKSPACE && !searchQuery.isEmpty()) {
                 searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
                 rebuildModuleCards();
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            if (keyCode == KeyCodes.KEY_ESCAPE) {
                 if (!searchQuery.isEmpty()) {
                     searchQuery = "";
                     rebuildModuleCards();
@@ -1075,7 +1075,7 @@ public class FoxzeringSettingsScreen extends Screen {
                 }
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+            if (keyCode == KeyCodes.KEY_ENTER || keyCode == KeyCodes.KEY_KP_ENTER) {
                 searchFocused = false;
                 return true;
             }
@@ -1083,25 +1083,25 @@ public class FoxzeringSettingsScreen extends Screen {
         }
 
         if (newProfileFocused) {
-            if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !newProfileName.isEmpty()) {
+            if (keyCode == KeyCodes.KEY_BACKSPACE && !newProfileName.isEmpty()) {
                 newProfileName = newProfileName.substring(0, newProfileName.length() - 1);
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+            if (keyCode == KeyCodes.KEY_ENTER || keyCode == KeyCodes.KEY_KP_ENTER) {
                 ConfigManager config = FoxzeringClient.getConfigManager();
                 if (config != null) {
                     createNewProfile(config);
                 }
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            if (keyCode == KeyCodes.KEY_ESCAPE) {
                 newProfileFocused = false;
                 return true;
             }
             return true;
         }
 
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == KeyCodes.KEY_ESCAPE) {
             if (selectedModule != null) {
                 selectedModule = null;
                 detailScroller.reset();
@@ -1120,7 +1120,7 @@ public class FoxzeringSettingsScreen extends Screen {
             return super.charTyped(event);
         }
         char ch = (char) event.codepoint();
-        int modifiers = event.modifiers();
+        int modifiers = 0;
 
         if (activeTab.isModuleTab() && selectedModule != null) {
             for (int i = 0; i < settingRows.size(); i++) {

@@ -1,7 +1,6 @@
 package com.foxzeringc.client.ui.widget;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
+import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.module.Setting;
 import com.foxzeringc.client.ui.render.AnimationUtil;
 import com.foxzeringc.client.ui.render.FontManager;
@@ -148,15 +147,15 @@ public class SliderWidget extends FoxzeringWidget {
         if (!editing) {
             return false;
         }
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+        if (keyCode == KeyCodes.KEY_ENTER || keyCode == KeyCodes.KEY_KP_ENTER) {
             commitEdit();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == KeyCodes.KEY_ESCAPE) {
             cancelEdit();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+        if (keyCode == KeyCodes.KEY_BACKSPACE) {
             if (selectAllOnType) {
                 editBuffer = "";
                 selectAllOnType = false;

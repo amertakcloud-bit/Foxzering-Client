@@ -1,9 +1,9 @@
 package com.foxzeringc.client.ui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.Window;
 import com.foxzeringc.client.FoxzeringClient;
+import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.config.ConfigManager;
 import com.foxzeringc.client.module.HudModule;
 import com.foxzeringc.client.module.ModuleManager;
@@ -522,7 +522,7 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.key() == KeyCodes.KEY_ESCAPE) {
             if (contextModule != null) {
                 contextModule = null;
                 return true;

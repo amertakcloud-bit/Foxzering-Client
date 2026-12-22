@@ -120,7 +120,7 @@ public final class ToggleSprintModule extends Module {
         int screenH = Math.max(1, Math.round(fbH / pixelRatio));
 
         UiRenderer ui = UiRenderer.getInstance();
-        ui.beginFrame(graphics, screenW, screenH, pixelRatio);
+        ui.beginFrame(guiGraphics, screenW, screenH, pixelRatio);
         try {
             Theme.ThemePreset theme = Theme.getActive();
             float textW = ui.measureText(FontManager.MONO_MEDIUM, FONT_SIZE, HUD_TEXT);

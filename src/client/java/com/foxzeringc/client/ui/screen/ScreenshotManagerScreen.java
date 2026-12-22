@@ -1,9 +1,9 @@
 package com.foxzeringc.client.ui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
+import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.ui.render.AnimationUtil;
 import com.foxzeringc.client.ui.render.FontManager;
 import com.foxzeringc.client.ui.render.UiRenderer;
@@ -598,7 +598,7 @@ public class ScreenshotManagerScreen extends Screen {
                     Files.createDirectories(screenshotsDir);
                 } catch (IOException ignored) {
                 }
-                Util.getPlatform().openFile(screenshotsDir.toFile());
+                Util.getPlatform().openPath(screenshotsDir);
             }
             return true;
         }
@@ -662,7 +662,7 @@ public class ScreenshotManagerScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.key() == KeyCodes.KEY_ESCAPE) {
             if (confirmDelete) {
                 confirmDelete = false;
             } else if (selectedEntry != null) {
