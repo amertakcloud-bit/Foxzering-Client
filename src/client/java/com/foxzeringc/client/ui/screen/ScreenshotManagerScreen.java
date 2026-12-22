@@ -1,5 +1,6 @@
 package com.foxzeringc.client.ui.screen;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
@@ -16,7 +17,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -598,7 +598,7 @@ public class ScreenshotManagerScreen extends Screen {
                     Files.createDirectories(screenshotsDir);
                 } catch (IOException ignored) {
                 }
-                Util.getPlatform().openPath(screenshotsDir);
+                Blaze3D.openPath(screenshotsDir);
             }
             return true;
         }

@@ -9,6 +9,7 @@ import com.foxzeringc.client.ui.render.UiRenderer;
 import com.foxzeringc.client.ui.theme.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class ToggleSprintModule extends Module {
 
@@ -87,11 +88,11 @@ public final class ToggleSprintModule extends Module {
         hudCallbackRegistered = true;
         HudElementRegistry.addLast(
                 FoxzeringClient.id("toggle_sprint_hud"),
-                (guiGraphics, deltaTracker) -> renderHudIndicator()
+                (guiGraphics, deltaTracker) -> renderHudIndicator(guiGraphics)
         );
     }
 
-    private static void renderHudIndicator() {
+    private static void renderHudIndicator(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.gui.hud.isHidden() || client.player == null) {
             return;
@@ -120,7 +121,7 @@ public final class ToggleSprintModule extends Module {
         int screenH = Math.max(1, Math.round(fbH / pixelRatio));
 
         UiRenderer ui = UiRenderer.getInstance();
-        ui.beginFrame(guiGraphics, screenW, screenH, pixelRatio);
+        ui.beginFrame(graphics, screenW, screenH, pixelRatio);
         try {
             Theme.ThemePreset theme = Theme.getActive();
             float textW = ui.measureText(FontManager.MONO_MEDIUM, FONT_SIZE, HUD_TEXT);

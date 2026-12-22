@@ -1,5 +1,6 @@
 package com.foxzeringc.client.ui.screen;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.foxzeringc.client.FoxzeringClient;
@@ -26,7 +27,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -908,7 +908,7 @@ public class FoxzeringSettingsScreen extends Screen {
             if (openFolderBtnRect.contains(mx, my)) {
                 ConfigManager config = FoxzeringClient.getConfigManager();
                 if (config != null) {
-                    Util.getPlatform().openPath(config.getBaseDir());
+                    Blaze3D.openPath(config.getBaseDir());
                 }
                 return true;
             }
