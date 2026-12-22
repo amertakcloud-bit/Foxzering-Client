@@ -1,5 +1,6 @@
 package com.foxzeringc.client.module.hud;
 
+import net.minecraft.world.clock.WorldClocks;
 import com.foxzeringc.client.module.HudModule;
 import com.foxzeringc.client.module.Setting;
 import com.foxzeringc.client.ui.render.FontManager;
@@ -74,7 +75,9 @@ public class ClockModule extends HudModule {
                 }
                 return;
             }
-            long dayTicks = client.level.getDayTime() % 24000L;
+            var clock = client.level.dimensionType().defaultClock()
+                    .orElseGet(() -> client.level.registryAccess().getOrThrow(WorldClocks.OVERWORLD));
+            long dayTicks = client.level.clockManager().getInstance(clock).totalTicks() % 24000L;
             if (dayTicks < 0L) {
                 dayTicks += 24000L;
             }

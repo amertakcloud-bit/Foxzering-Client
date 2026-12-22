@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.foxzeringc.client.FoxzeringClient;
+import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.ui.render.AnimationUtil;
 import com.foxzeringc.client.ui.render.FontManager;
 import com.foxzeringc.client.ui.render.UiRenderer;
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -324,7 +324,7 @@ public class FoxzeringTitleScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             double mx = toUiMouseX(event.x());
             double my = toUiMouseY(event.y());
 
@@ -347,7 +347,7 @@ public class FoxzeringTitleScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         KeyMapping settingsKey = FoxzeringClient.getSettingsGuiKey();
-        if (event.key() == InputConstants.KEY_RSHIFT || (settingsKey != null && settingsKey.matches(event))) {
+        if (event.key() == KeyCodes.KEY_RIGHT_SHIFT || (settingsKey != null && settingsKey.matches(event))) {
             Minecraft.getInstance().gui.setScreen(new FoxzeringSettingsScreen());
             return true;
         }

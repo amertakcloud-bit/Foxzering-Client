@@ -2,6 +2,7 @@ package com.foxzeringc.client.ui.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.foxzeringc.client.FoxzeringClient;
+import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.module.Module;
 import com.foxzeringc.client.module.ModuleManager;
 import com.foxzeringc.client.module.Setting;
@@ -9,7 +10,6 @@ import com.foxzeringc.client.ui.render.AnimationUtil;
 import com.foxzeringc.client.ui.render.FontManager;
 import com.foxzeringc.client.ui.render.UiRenderer;
 import com.foxzeringc.client.ui.theme.Theme;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Objects;
 
@@ -90,7 +90,7 @@ public class KeybindWidget extends FoxzeringWidget {
         if (!listening) {
             return false;
         }
-        if (keyCode == InputConstants.KEY_ESCAPE) {
+        if (keyCode == KeyCodes.KEY_ESCAPE) {
             setKeyCode(InputConstants.UNKNOWN.getValue());
         } else {
             setKeyCode(keyCode);
@@ -154,35 +154,35 @@ public class KeybindWidget extends FoxzeringWidget {
         if (key == InputConstants.UNKNOWN.getValue()) {
             return "None";
         }
-        String name = GLFW.glfwGetKeyName(key, 0);
+        String name = InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
         if (name != null && !name.isBlank()) {
             return name.toUpperCase();
         }
         return switch (key) {
-            case InputConstants.KEY_RSHIFT -> "RSHIFT";
-            case GLFW.GLFW_KEY_LEFT_SHIFT -> "LSHIFT";
-            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "RCTRL";
-            case GLFW.GLFW_KEY_LEFT_CONTROL -> "LCTRL";
-            case GLFW.GLFW_KEY_RIGHT_ALT -> "RALT";
-            case GLFW.GLFW_KEY_LEFT_ALT -> "LALT";
-            case GLFW.GLFW_KEY_SPACE -> "SPACE";
-            case GLFW.GLFW_KEY_TAB -> "TAB";
-            case GLFW.GLFW_KEY_ENTER -> "ENTER";
-            case GLFW.GLFW_KEY_BACKSPACE -> "BKSP";
-            case GLFW.GLFW_KEY_DELETE -> "DEL";
-            case GLFW.GLFW_KEY_INSERT -> "INS";
-            case GLFW.GLFW_KEY_HOME -> "HOME";
-            case GLFW.GLFW_KEY_END -> "END";
-            case GLFW.GLFW_KEY_PAGE_UP -> "PGUP";
-            case GLFW.GLFW_KEY_PAGE_DOWN -> "PGDN";
-            case GLFW.GLFW_KEY_UP -> "UP";
-            case GLFW.GLFW_KEY_DOWN -> "DOWN";
-            case GLFW.GLFW_KEY_LEFT -> "LEFT";
-            case GLFW.GLFW_KEY_RIGHT -> "RIGHT";
-            case GLFW.GLFW_KEY_CAPS_LOCK -> "CAPS";
+            case KeyCodes.KEY_RIGHT_SHIFT -> "RSHIFT";
+            case KeyCodes.KEY_LEFT_SHIFT -> "LSHIFT";
+            case KeyCodes.KEY_RIGHT_CONTROL -> "RCTRL";
+            case KeyCodes.KEY_LEFT_CONTROL -> "LCTRL";
+            case KeyCodes.KEY_RIGHT_ALT -> "RALT";
+            case KeyCodes.KEY_LEFT_ALT -> "LALT";
+            case KeyCodes.KEY_SPACE -> "SPACE";
+            case KeyCodes.KEY_TAB -> "TAB";
+            case KeyCodes.KEY_ENTER -> "ENTER";
+            case KeyCodes.KEY_BACKSPACE -> "BKSP";
+            case KeyCodes.KEY_DELETE -> "DEL";
+            case KeyCodes.KEY_INSERT -> "INS";
+            case KeyCodes.KEY_HOME -> "HOME";
+            case KeyCodes.KEY_END -> "END";
+            case KeyCodes.KEY_PAGE_UP -> "PGUP";
+            case KeyCodes.KEY_PAGE_DOWN -> "PGDN";
+            case KeyCodes.KEY_UP -> "UP";
+            case KeyCodes.KEY_DOWN -> "DOWN";
+            case KeyCodes.KEY_LEFT -> "LEFT";
+            case KeyCodes.KEY_RIGHT -> "RIGHT";
+            case KeyCodes.KEY_CAPS_LOCK -> "CAPS";
             default -> {
-                if (key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25) {
-                    yield "F" + (key - GLFW.GLFW_KEY_F1 + 1);
+                if (key >= KeyCodes.KEY_F1 && key <= KeyCodes.KEY_F25) {
+                    yield "F" + (key - KeyCodes.KEY_F1 + 1);
                 }
                 yield "KEY_" + key;
             }
