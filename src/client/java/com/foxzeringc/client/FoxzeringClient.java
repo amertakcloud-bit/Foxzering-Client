@@ -2,6 +2,7 @@ package com.foxzeringc.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.foxzeringc.client.config.ConfigManager;
+import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.module.Module;
 import com.foxzeringc.client.module.ModuleManager;
 import com.foxzeringc.client.module.hud.HudRenderer;
@@ -63,7 +64,7 @@ public final class FoxzeringClient implements ClientModInitializer {
         settingsGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.foxzering-client.settings_gui",
                 InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_RSHIFT,
+                KeyCodes.KEY_RIGHT_SHIFT,
                 KEY_CATEGORY
         ));
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -75,7 +76,7 @@ public final class FoxzeringClient implements ClientModInitializer {
         zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.foxzering-client.zoom",
                 InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_C,
+                KeyCodes.KEY_C,
                 KEY_CATEGORY
         ));
         toggleSprintKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(

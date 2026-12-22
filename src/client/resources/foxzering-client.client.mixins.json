@@ -5,8 +5,8 @@
 	"client": [
 		"MouseHandlerMixin",
 		"GuiMixin",
-		"GameRendererMixin",
-		"MinecraftMixin"
+		"CameraMixin",
+		"GuiScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

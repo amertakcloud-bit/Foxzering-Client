@@ -1,9 +1,10 @@
 package com.foxzeringc.client.ui.screen;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
+import com.foxzeringc.client.input.KeyCodes;
 import com.foxzeringc.client.ui.render.AnimationUtil;
 import com.foxzeringc.client.ui.render.FontManager;
 import com.foxzeringc.client.ui.render.UiRenderer;
@@ -13,14 +14,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 import org.lwjgl.nanovg.NVGPaint;
 import org.lwjgl.nanovg.NanoVG;
-import org.lwjgl.nanovg.NanoVGGL3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -73,8 +69,6 @@ public class ScreenshotManagerScreen extends Screen {
         final String formattedDate;
         final String formattedSize;
 
-        Identifier textureId;
-        DynamicTexture dynamicTexture;
         int nvgImageHandle = -1;
         int imageWidth;
         int imageHeight;
@@ -230,42 +224,32 @@ public class ScreenshotManagerScreen extends Screen {
         for (int i = 0; i < entries.size() && loadedThisFrame < MAX_UPLOADS_PER_FRAME; i++) {
             ScreenshotEntry entry = entries.get(i);
             if (!entry.loadAttempted) {
-                loadThumbnail(vg, entry, i);
+                loadThumbnail(vg, entry);
                 loadedThisFrame++;
             }
         }
     }
 
-    private void loadThumbnail(long vg, ScreenshotEntry entry, int index) {
+    private void loadThumbnail(long vg, ScreenshotEntry entry) {
         entry.loadAttempted = true;
         if (!Files.isRegularFile(entry.path)) {
             entry.loadFailed = true;
             return;
         }
 
-        try (InputStream in = Files.newInputStream(entry.path)) {
-            NativeImage image = NativeImage.read(in);
+        try (InputStream in = Files.newInputStream(entry.path);
+             NativeImage image = NativeImage.read(in)) {
             int w = image.getWidth();
             int h = image.getHeight();
             if (w <= 0 || h <= 0) {
-                image.close();
                 entry.loadFailed = true;
                 return;
             }
 
-            Identifier id = Identifier.fromNamespaceAndPath("foxzering-client", "screenshot_thumb_" + index + "_" + System.nanoTime());
-            DynamicTexture dynTex = new DynamicTexture(() -> "foxzering-client_screenshot_" + index, image);
-            minecraft.getTextureManager().register(id, dynTex);
-
-            entry.textureId = id;
-            entry.dynamicTexture = dynTex;
             entry.imageWidth = w;
             entry.imageHeight = h;
-
-            if (dynTex.getTexture() instanceof GlTexture glTex) {
-                entry.nvgImageHandle = NanoVGGL3.nvglCreateImageFromHandle(
-                        vg, glTex.glId(), w, h, NanoVGGL3.NVG_IMAGE_NODELETE);
-            } else {
+            entry.nvgImageHandle = NanoVG.nvgCreateImage(vg, entry.path.toString(), 0);
+            if (entry.nvgImageHandle == 0) {
                 entry.loadFailed = true;
             }
         } catch (Throwable t) {
@@ -288,14 +272,6 @@ public class ScreenshotManagerScreen extends Screen {
                 NanoVG.nvgDeleteImage(vg, entry.nvgImageHandle);
             }
             entry.nvgImageHandle = -1;
-        }
-        if (entry.textureId != null && minecraft != null) {
-            minecraft.getTextureManager().release(entry.textureId);
-            entry.textureId = null;
-        }
-        if (entry.dynamicTexture != null) {
-            entry.dynamicTexture.close();
-            entry.dynamicTexture = null;
         }
     }
 
@@ -616,7 +592,7 @@ public class ScreenshotManagerScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
 
@@ -633,7 +609,7 @@ public class ScreenshotManagerScreen extends Screen {
                     Files.createDirectories(screenshotsDir);
                 } catch (IOException ignored) {
                 }
-                Util.getPlatform().openFile(screenshotsDir.toFile());
+                Blaze3D.openPath(screenshotsDir);
             }
             return true;
         }
@@ -697,7 +673,7 @@ public class ScreenshotManagerScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_ESCAPE) {
+        if (event.key() == KeyCodes.KEY_ESCAPE) {
             if (confirmDelete) {
                 confirmDelete = false;
             } else if (selectedEntry != null) {

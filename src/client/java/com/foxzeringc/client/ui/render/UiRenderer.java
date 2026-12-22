@@ -1,9 +1,5 @@
 package com.foxzeringc.client.ui.render;
 
-import com.mojang.blaze3d.opengl.GlDevice;
-import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.nanovg.NVGColor;
 import org.lwjgl.nanovg.NanoVG;
@@ -92,14 +88,6 @@ public final class UiRenderer {
     public void beginFrame(int logicalWidth, int logicalHeight, float pixelRatio) {
         ensureInitialized();
         saveGlState();
-
-        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
-        if (target != null && target.getColorTexture() instanceof GlTexture glTex
-                && RenderSystem.getDevice() instanceof GlDevice glDevice) {
-            int fbo = glTex.getFbo(glDevice.directStateAccess(), null);
-            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
-            GL11.glViewport(0, 0, target.width, target.height);
-        }
 
         GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, 0);
         GL33.glBindSampler(0, 0);
