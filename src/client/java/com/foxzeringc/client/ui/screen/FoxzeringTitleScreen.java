@@ -37,14 +37,14 @@ public class FoxzeringTitleScreen extends Screen {
         // rail
         tiles.add(new Tile(x + 8, y + 56, 40, 40, "settings", "", () -> minecraft.gui.setScreen(new FoxzeringSettingsScreen())));
         tiles.add(new Tile(x + 8, y + 104, 40, 40, "hud", "", () -> minecraft.gui.setScreen(new HudEditorScreen())));
-        tiles.add(new Tile(x + 8, y + 152, 40, 40, "image", "", () -> minecraft.gui.setScreen(new ScreenshotManagerScreen())));
+        tiles.add(new Tile(x + 8, y + 152, 40, 40, "image", "", () -> minecraft.gui.setScreen(new ScreenshotManagerScreen(this))));
         tiles.add(new Tile(x + 8, y + 284, 40, 40, "power", "", () -> minecraft.stop()));
         // cards
         tiles.add(new Tile(x + 56, y + 8, 312, 200, "play", "Singleplayer", () -> minecraft.gui.setScreen(new SelectWorldScreen(this))));
         tiles.add(new Tile(x + 376, y + 8, 136, 200, "users", "Multiplayer", () -> minecraft.gui.setScreen(new JoinMultiplayerScreen(this))));
         tiles.add(new Tile(x + 56, y + 216, 152, 116, "grid", "Modules", () -> minecraft.gui.setScreen(new FoxzeringSettingsScreen())));
-        tiles.add(new Tile(x + 216, y + 216, 152, 116, "settings", "Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options, false))));
-        tiles.add(new Tile(x + 376, y + 216, 136, 116, "image", "Screenshots", () -> minecraft.gui.setScreen(new ScreenshotManagerScreen())));
+        tiles.add(new Tile(x + 216, y + 216, 152, 116, "settings", "Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))));
+        tiles.add(new Tile(x + 376, y + 216, 136, 116, "image", "Screenshots", () -> minecraft.gui.setScreen(new ScreenshotManagerScreen(this))));
     }
 
     /** Logical units per GUI unit, so the frame always fits the window. */
