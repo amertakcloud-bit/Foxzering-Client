@@ -89,7 +89,7 @@ public final class ScreenshotManagerTool implements Tool {
             if (!Files.isDirectory(folder())) message = "No screenshots folder yet (press F2 in game).";
             else if (!SystemUtil.openFolder(folder())) message = "Could not open the folder.";
         }
-        ui.g.text(loading ? "Scanning..." : list.size() + " screenshots, " + (total / 1024 / 1024) + " MB", x + 240, y + 6, Colors.TEXT_DIM);
+        ui.g.text(loading ? "Scanning..." : list.size() + " screenshots, " + (total / 1024 / 1024) + " MB", x + 240, y + 6, Theme.textDim());
         if (!message.isEmpty()) ui.g.text(message, x, y + 26, Theme.accent());
 
         SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT);
@@ -98,8 +98,8 @@ public final class ScreenshotManagerTool implements Tool {
         for (Shot s : list) {
             if (scroll.visible(cy, 26)) {
                 ui.card(x, cy, w - 8, 24, false);
-                ui.g.text(TextUtil.clip(s.name(), 30), x + 10, cy + 8, Colors.TEXT);
-                ui.g.text(fmt.format(new Date(s.modified())) + "   " + (s.size() / 1024) + " KB", x + 250, cy + 8, Colors.TEXT_DIM);
+                ui.g.text(TextUtil.clip(s.name(), 30), x + 10, cy + 8, Theme.text());
+                ui.g.text(fmt.format(new Date(s.modified())) + "   " + (s.size() / 1024) + " KB", x + 250, cy + 8, Theme.textDim());
                 boolean armed = pendingDelete.equals(s.name());
                 if (ui.button(x + w - 8 - 8 - 84, cy + 3, 84, 18, armed ? "Confirm" : "Delete", "trash", armed)) {
                     if (armed) {

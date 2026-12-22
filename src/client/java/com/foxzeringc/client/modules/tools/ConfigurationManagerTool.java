@@ -57,7 +57,7 @@ public final class ConfigurationManagerTool implements Tool {
         int ry = cy + 28;
         if (profiles.isEmpty()) ui.dim(x + 12, ry + 6, "No profiles saved yet.");
         for (String p : profiles) {
-            ui.g.text(TextUtil.clip(p.replace(".json", ""), 28), x + 12, ry + 6, Colors.TEXT);
+            ui.g.text(TextUtil.clip(p.replace(".json", ""), 28), x + 12, ry + 6, Theme.text());
             boolean armed = pendingDelete.equals(p);
             if (ui.button(x + cw - 12 - 70, ry, 70, 18, armed ? "Confirm" : "Delete", null, armed)) {
                 if (armed) {
@@ -81,7 +81,7 @@ public final class ConfigurationManagerTool implements Tool {
         ry = cy + 54;
         if (exports.isEmpty()) ui.dim(x + 12, ry + 6, "No exported files yet.");
         for (int i = 0; i < shown; i++) {
-            ui.g.text(TextUtil.clip(exports.get(i), 36), x + 12, ry + 6, Colors.TEXT);
+            ui.g.text(TextUtil.clip(exports.get(i), 36), x + 12, ry + 6, Theme.text());
             if (ui.button(x + cw - 12 - 70, ry, 70, 18, "Import", "download", false)) {
                 ConfigManager.importFile(ConfigManager.exportsDir().resolve(exports.get(i)));
             }

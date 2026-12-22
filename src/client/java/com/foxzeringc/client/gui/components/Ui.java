@@ -144,19 +144,21 @@ public final class Ui {
     /** Draws a rounded card. */
     public void card(int x, int y, int w, int h, boolean hovered) {
         int r = Theme.radius();
-        g.roundRect(x, y, w, h, r, hovered ? Colors.CARD_HOVER : Colors.CARD);
-        g.roundOutline(x, y, w, h, r, hovered ? Colors.alpha(Theme.accentDark(), 220) : Colors.BORDER);
+        int shadow = Theme.isLight() ? 14 : 60;
+        g.roundRect(x, y + 2, w, h, r, Colors.alpha(0xFF000000, Math.round(shadow * (1f - 0.4f * Math.min(1f, Theme.glow())))));
+        g.roundRect(x, y, w, h, r, hovered ? Theme.lerpPanel() : Theme.panel());
+        g.roundOutline(x, y, w, h, r, hovered ? Colors.alpha(Theme.accent(), 150) : Theme.border());
     }
 
     /** Section heading with an accent underline. */
     public void heading(int x, int y, int w, String text) {
-        g.textSpaced(text.toUpperCase(java.util.Locale.ROOT), x, y, Theme.accent(), 1, false);
-        g.fill(x, y + 11, w, 1, Colors.alpha(Theme.accentDark(), 140));
+        g.textBold(text, x, y, Theme.text());
+        g.fill(x, y + 14, w, 1, Theme.border());
     }
 
     /** Dim text. */
     public void dim(int x, int y, String text) {
-        g.text(text, x, y, Colors.TEXT_DIM);
+        g.text(text, x, y, Theme.textDim());
     }
 
     /** Draws an icon at scale 1. */
@@ -171,19 +173,19 @@ public final class Ui {
         boolean hov = hover(x, y, w, h);
         float a = anim("btn:" + x + ":" + y + ":" + label, hov ? 1f : 0f);
         int r = Math.max(3, Theme.radius() - 2);
-        int base = primary ? Theme.accentDark() : Colors.BG_SECONDARY;
-        int top = primary ? Theme.accent() : Colors.CARD_HOVER;
+        int base = primary ? Theme.accent() : Theme.secondary();
+        int top = primary ? Colors.lerp(Theme.accent(), 0xFFFFFFFF, 0.12f) : Theme.hover();
         g.roundRect(x, y, w, h, r, Colors.lerp(base, top, a));
-        g.roundOutline(x, y, w, h, r, primary ? Theme.accent() : Colors.lerp(Colors.BORDER, Theme.accentDark(), a));
+        g.roundOutline(x, y, w, h, r, primary ? Theme.accent() : Colors.lerp(Theme.border(), Theme.accent(), a * 0.7f));
         if (primary && a > 0.01f) g.glow(x, y, w, h, r, Theme.accent(), Theme.glow() * a);
         int tw = g.width(label) + (icon != null ? 16 : 0);
         int tx = x + (w - tw) / 2;
         int ty = y + (h - 8) / 2;
         if (icon != null) {
-            icon(icon, tx, y + (h - Icons.SIZE) / 2, Colors.TEXT);
+            icon(icon, tx, y + (h - Icons.SIZE) / 2, primary ? Theme.onAccent() : Theme.text());
             tx += 16;
         }
-        g.text(label, tx, ty, Colors.TEXT);
+        g.text(label, tx, ty, primary ? Theme.onAccent() : Theme.text());
         return click(x, y, w, h);
     }
 
@@ -192,9 +194,9 @@ public final class Ui {
         boolean hov = hover(x, y, size, size);
         float a = anim("ib:" + icon + ":" + x + ":" + y, hov ? 1f : 0f);
         int r = Math.max(3, Theme.radius() - 2);
-        g.roundRect(x, y, size, size, r, Colors.lerp(Colors.BG_SECONDARY, Colors.CARD_HOVER, a));
-        g.roundOutline(x, y, size, size, r, Colors.lerp(Colors.BORDER, Theme.accent(), a));
-        icon(icon, x + (size - Icons.SIZE) / 2, y + (size - Icons.SIZE) / 2, Colors.lerp(Colors.TEXT_DIM, Colors.TEXT, a));
+        g.roundRect(x, y, size, size, r, Colors.lerp(Theme.secondary(), Theme.hover(), a));
+        g.roundOutline(x, y, size, size, r, Colors.lerp(Theme.border(), Theme.accent(), a));
+        icon(icon, x + (size - Icons.SIZE) / 2, y + (size - Icons.SIZE) / 2, Colors.lerp(Theme.textDim(), Theme.text(), a));
         if (hov && tip != null) tooltip = tip;
         return click(x, y, size, size);
     }
@@ -205,9 +207,8 @@ public final class Ui {
         boolean hov = hover(x, y, w, 16);
         float a = anim("chip:" + label + ":" + x, selected ? 1f : 0f);
         int r = Math.max(3, Theme.radius() - 2);
-        g.roundRect(x, y, w, 16, r, Colors.lerp(hov ? Colors.CARD_HOVER : Colors.BG_SECONDARY, Theme.accentDark(), a));
-        g.roundOutline(x, y, w, 16, r, Colors.lerp(Colors.BORDER, Theme.accent(), a));
-        g.text(label, x + 7, y + 4, Colors.lerp(Colors.TEXT_DIM, Colors.TEXT, Math.max(a, hov ? 0.7f : 0f)));
+        g.roundRect(x, y, w, 16, r, Colors.lerp(hov ? Theme.hover() : Theme.secondary(), Theme.accent(), a));
+        g.text(label, x + 7, y + 4, Colors.lerp(Colors.lerp(Theme.textDim(), Theme.text(), hov ? 0.8f : 0f), Theme.onAccent(), a));
         return click(x, y, w, 16);
     }
 
@@ -221,10 +222,10 @@ public final class Ui {
         float a = anim("tg:" + id, on ? 1f : 0f);
         int w = 26;
         int h = 13;
-        g.roundRect(x, y, w, h, 6, Colors.lerp(0xFF2A2A2A, Theme.accent(), a));
+        g.roundRect(x, y, w, h, 6, Colors.lerp(Theme.hover(), Theme.accent(), a));
         if (a > 0.05f) g.glow(x, y, w, h, 6, Theme.accent(), Theme.glow() * a * 0.8f);
         int kx = x + 2 + Math.round(a * 13);
-        g.roundRect(kx, y + 2, 9, 9, 4, Colors.lerp(0xFFA0A0A0, 0xFFFFFFFF, a));
+        g.roundRect(kx, y + 2, 9, 9, 4, Colors.lerp(Theme.textDim(), 0xFFFFFFFF, a));
         return click(x - 2, y - 2, w + 4, h + 4) != on;
     }
 
@@ -243,12 +244,13 @@ public final class Ui {
             result = min + nt * span;
             t = (float) nt;
         }
-        g.roundRect(x, y + 4, w, 4, 2, 0xFF2A2A2A);
+        g.roundRect(x, y + 4, w, 4, 2, Theme.hover());
         int fillW = Math.round(t * w);
         if (fillW > 0) g.roundRect(x, y + 4, fillW, 4, 2, Theme.accent());
         float hv = anim("sl:" + id, hov || id.equals(activeId) ? 1f : 0f);
-        g.roundRect(x + fillW - 4, y + 2, 8, 8, 4, Colors.lerp(0xFFDDDDDD, 0xFFFFFFFF, hv));
-        if (hv > 0.05f) g.glow(x + fillW - 4, y + 2, 8, 8, 4, Theme.accent(), Theme.glow() * hv * 0.8f);
+        g.roundRect(x + fillW - 5, y + 1, 10, 10, 5, Theme.accent());
+        g.roundRect(x + fillW - 3, y + 3, 6, 6, 3, Colors.lerp(0xFFEEEEEE, 0xFFFFFFFF, hv));
+        if (hv > 0.05f) g.glow(x + fillW - 5, y + 1, 10, 10, 5, Theme.accent(), Theme.glow() * hv * 0.8f);
         return result;
     }
 
@@ -260,8 +262,8 @@ public final class Ui {
             boolean sel = (palette[i] & 0xFFFFFF) == (selected & 0xFFFFFF);
             boolean hov = hover(sx, y, 12, 12);
             g.roundRect(sx, y, 12, 12, 3, palette[i]);
-            if (sel) g.roundOutline(sx - 2, y - 2, 16, 16, 4, Colors.TEXT);
-            else if (hov) g.roundOutline(sx - 1, y - 1, 14, 14, 4, Colors.alpha(Colors.TEXT, 160));
+            if (sel) g.roundOutline(sx - 2, y - 2, 16, 16, 4, Theme.text());
+            else if (hov) g.roundOutline(sx - 1, y - 1, 14, 14, 4, Colors.alpha(Theme.text(), 160));
             if (click(sx, y, 12, 12)) result = palette[i] | 0xFF000000;
         }
         return result;
@@ -273,8 +275,7 @@ public final class Ui {
         int w = g.width(tooltip) + 10;
         int x = Math.min((int) mx + 10, screenW - w - 2);
         int y = Math.min((int) my + 12, screenH - 18);
-        g.roundRect(x, y, w, 15, 3, 0xF0101010);
-        g.roundOutline(x, y, w, 15, 3, Theme.accentDark());
-        g.text(tooltip, x + 5, y + 4, Colors.TEXT);
+        g.roundRect(x, y, w, 16, 6, Colors.alpha(Theme.text(), 235));
+        g.text(tooltip, x + 5, y + 4, Theme.bg());
     }
 }

@@ -1,5 +1,6 @@
 package com.foxzeringc.client.modules.tools;
 
+import com.foxzeringc.client.render.Theme;
 import com.foxzeringc.client.gui.components.Ui;
 import com.foxzeringc.client.render.Colors;
 import com.foxzeringc.client.utils.Compat;
@@ -43,7 +44,7 @@ public final class ServerInformationTool implements Tool {
         };
         for (int i = 0; i < rows.length; i++) {
             ui.dim(x + 12, y + 30 + i * 15, rows[i][0]);
-            ui.g.text(rows[i][1], x + 120, y + 30 + i * 15, Colors.TEXT);
+            ui.g.text(rows[i][1], x + 120, y + 30 + i * 15, Theme.text());
         }
     }
 }

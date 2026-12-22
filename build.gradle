@@ -31,7 +31,40 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+// ---------------------------------------------------------------------------------------------
+// Remix Icon (official "-line" icons). The SVGs are downloaded ONCE at build time from the official
+// package, converted to smooth PNG textures and bundled inside the JAR. The game never goes online.
+// If the download fails the build still succeeds and the GUI falls back to its built-in vector icons.
+// ---------------------------------------------------------------------------------------------
+def remixVersion = '4.9.0'
+def remixOut = layout.buildDirectory.dir('generated/remixicon').get().asFile
+def remixCache = new File(gradle.gradleUserHomeDir, 'foxzering/remixicon')
+def remixNames = file('remix-icons.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') }
+
+tasks.register('generateRemixIcons') {
+	group = 'build'
+	description = 'Downloads the official Remix Icon package and converts the used icons to GUI textures.'
+	inputs.file('remix-icons.txt')
+	inputs.property('remixVersion', remixVersion)
+	outputs.dir(remixOut)
+	outputs.upToDateWhen { new File(remixOut, 'assets/foxzering-client/textures/icon').list()?.length > 0 }
+	notCompatibleWithConfigurationCache('Downloads files')
+	doLast {
+		remixOut.deleteDir()
+		remixOut.mkdirs()
+		try {
+			def missing = com.foxzeringc.build.RemixIcons.generate(remixVersion, remixCache, remixOut, remixNames, 48)
+			if (!missing.isEmpty()) logger.warn("Remix Icon: not found or not rendered: ${missing}")
+			logger.lifecycle("Remix Icon ${remixVersion}: generated ${remixNames.size() - missing.size()} icons")
+		} catch (Exception e) {
+			logger.warn("Remix Icon download failed (${e.message}). Built-in fallback icons will be used.")
+		}
+	}
+}
+
 processResources {
+	dependsOn 'generateRemixIcons'
+	from(remixOut)
 	def version = project.version
 	inputs.property "version", version
 

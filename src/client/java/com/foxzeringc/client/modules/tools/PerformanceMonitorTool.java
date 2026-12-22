@@ -42,8 +42,8 @@ public final class PerformanceMonitorTool implements Tool {
         for (int i = 0; i < 4; i++) {
             int sx = x + i * (sw + gap);
             ui.card(sx, y, sw, 42, false);
-            ui.g.text(labels[i], sx + 10, y + 8, Colors.TEXT_DIM);
-            ui.g.textBold(values[i], sx + 10, y + 22, Colors.TEXT);
+            ui.g.text(labels[i], sx + 10, y + 8, Theme.textDim());
+            ui.g.textBold(values[i], sx + 10, y + 22, Theme.text());
         }
 
         int gy = y + 50;
@@ -54,7 +54,7 @@ public final class PerformanceMonitorTool implements Tool {
         int gw = cw - 24;
         int top = gy + 24;
         int scaleMax = Math.max(60, max + max / 10);
-        ui.g.fill(gx, top + gh - 8 - Math.round((gh - 8) * 60f / scaleMax), gw, 1, Colors.alpha(Colors.TEXT_DIM, 70));
+        ui.g.fill(gx, top + gh - 8 - Math.round((gh - 8) * 60f / scaleMax), gw, 1, Colors.alpha(Theme.textDim(), 70));
         for (int i = 0; i < n; i++) {
             int f = PerformanceMonitor.fps(i);
             int bh = Math.max(1, Math.round((gh - 8) * (f / (float) scaleMax)));
@@ -73,7 +73,7 @@ public final class PerformanceMonitorTool implements Tool {
         float ratio = Math.min(1f, used / (float) limit);
         ui.g.roundRect(x + 12, my + 26, cw - 24, 8, 3, 0xFF050505);
         ui.g.roundRect(x + 13, my + 27, Math.max(2, Math.round((cw - 26) * ratio)), 6, 2, Colors.lerp(Theme.accentDark(), Theme.accent(), ratio));
-        ui.g.text("Heap " + (used / (1024 * 1024)) + " / " + (limit / (1024 * 1024)) + " MB", x + 12, my + 40, Colors.TEXT);
+        ui.g.text("Heap " + (used / (1024 * 1024)) + " / " + (limit / (1024 * 1024)) + " MB", x + 12, my + 40, Theme.text());
         ui.dim(x + 12, my + 54, "CPU threads: " + rt.availableProcessors() + "   Java " + System.getProperty("java.version")
             + "   Render distance: " + Compat.mc().options.renderDistance().get());
     }

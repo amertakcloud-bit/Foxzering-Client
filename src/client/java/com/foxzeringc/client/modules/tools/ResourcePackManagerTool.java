@@ -82,9 +82,9 @@ public final class ResourcePackManagerTool implements Tool {
         for (Compat.PackInfo p : packs) {
             if (scroll.visible(cy, 26)) {
                 ui.card(x, cy, cw, 24, false);
-                ui.g.text(TextUtil.clip(p.title(), 40), x + 10, cy + 8, Colors.TEXT);
+                ui.g.text(TextUtil.clip(p.title(), 40), x + 10, cy + 8, Theme.text());
                 if (p.required()) {
-                    ui.g.textRight("required", x + cw - 10, cy + 8, Colors.TEXT_DIM);
+                    ui.g.textRight("required", x + cw - 10, cy + 8, Theme.textDim());
                 } else if (ui.button(x + cw - 10 - 80, cy + 3, 80, 18, isSelected ? "Disable" : "Enable", null, !isSelected)) {
                     toggle = p;
                 }

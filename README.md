@@ -1,16 +1,16 @@
 # FOXZERING CLIENT
 
-Premium black-and-red PvP client for **Minecraft Java 26.3** (Fabric).
-HUD editor, PvP information modules, tools, a full settings GUI and JSON configuration.
+Premium PvP client for **Minecraft Java 26.3** (Fabric) with a desktop-style GUI (icon rail + rounded panels),
+Light and Dark themes, official **Remix Icon** outline icons, smooth TrueType typography and an organised,
+non-overlapping HUD.
 
-| Item | Version (from the template, unchanged) |
+| Item | Version (unchanged from the template) |
 |------|----------------------------------------|
 | Minecraft | 26.3 |
 | Java | 25 |
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.170.0+26.3 |
 | Fabric Loom | 1.20-SNAPSHOT |
-| Gradle | wrapper of the template |
 
 ## Build (Windows, VS Code terminal)
 
@@ -18,82 +18,78 @@ HUD editor, PvP information modules, tools, a full settings GUI and JSON configu
 gradlew.bat clean build
 ```
 
-PowerShell: `.\gradlew.bat clean build`. The jar is written to `build/libs/foxzering-client-1.0.0.jar`
-(`*-sources.jar` is the source archive, do not install it). Full step-by-step guide in Khmer: **TUTORIAL.md**.
+PowerShell: `.\gradlew.bat clean build`. Output: `build/libs/foxzering-client-1.0.0.jar` (do not install `*-sources.jar`).
+Install the jar and the matching Fabric API jar into `.minecraft/mods`. Open the menu with **Right Shift**.
+Khmer step-by-step guide: **TUTORIAL.md**. GitHub Actions builds the same jar (`.github/workflows/build.yml`).
 
-Install: copy the jar and the matching Fabric API jar into `.minecraft/mods` and start a Fabric 26.3 profile.
-Open the menu with **Right Shift** (rebindable). Configuration lives in `.minecraft/config/foxzering/`.
+### Remix Icon (needs internet once, at BUILD time only)
+
+The task `generateRemixIcons` (see `build.gradle`, `buildSrc/`, `remix-icons.txt`) downloads the official
+Remix Icon 4.9.0 package once (cached in `~/.gradle/foxzering/remixicon`), extracts the listed `*-line` SVG icons,
+stores the SVGs in the jar (`assets/foxzering-client/icons/svg/`) and renders each one into a smooth 48 px
+texture (`textures/icon/*.png`, tinted at runtime). The running game never goes online. To use more icons add the name
+to `remix-icons.txt` and map it in `render/Icons.java`.
+If the download fails the build still succeeds, but the GUI then shows a small built-in fallback icon set
+(pixel style) - rebuild with internet access to get the Remix icons. Icons are used under the Remix Icon License.
+
+### Fonts
+
+Poppins Medium/Bold (SIL OFL 1.1) are bundled as local TrueType fonts (`assets/foxzering-client/font/`) and used by
+the whole GUI and HUD through Minecraft's `ttf` font provider (no pixel font).
 
 ## Features
 
-* **Main GUI** - sidebar (Home, HUD, PvP, Combat, Visuals, Movement, Tools, Settings, About), search, category
-  filter, per-module settings, per-module keybinds, rounded cards, outline icon set, animated switches, red glow,
-  procedural FOXZERING fox logo. No emoji and no textures are used for icons.
-* **Home dashboard** - FPS, ping, server, active modules, player information, versions, quick toggles.
-* **PvP**: FPS, CPS, Ping, Keystrokes, Coordinates, Direction, Armor Status, Armor Durability, Potion Status.
-* **Combat**: Combo Counter, Target Information, Reach Display, Attack Information.
-* **Visuals**: Crosshair Customization (cross / dot / circle / cross + dot), Hit Indicator.
-* **Movement**: Toggle Sprint, Toggle Sneak, Sprint Status, Movement HUD.
-* **HUD editor** - drag and drop, snapping to edges / centre / other elements, resize (slider or mouse wheel),
-  recolour, enable/disable (also right click), per-element and global reset, save.
-* **Tools** - Screenshot Manager, Configuration Manager (profiles), Keybind Manager (conflict finder),
-  HUD Editor, Performance Monitor, Server Information, Mod Information, Resource Pack Manager,
-  Compatibility Checker.
-* **Settings** - General, Appearance, Theme (5 accent presets), Animation, GUI Scale, Sound, Keybinds, HUD,
-  Import/Export, Reset.
-* **Configuration** - `config.json`, `modules.json`, `hud.json`, `profiles/`, `exports/`. Writes are atomic and run
-  on a background thread; a corrupt file is renamed to `*.corrupt` and replaced by defaults.
+* **GUI** - icon rail (Home, HUD, PvP, Combat, Visuals, Movement, Tools, Settings, About), card/panel layout,
+  page transitions, hover/press animations, animated switches and sliders, light/dark theme with smooth cross-fade
+  (rail button, Home card or Settings; saved in `config.json` as `theme.light`).
+* **Modules** (19): FPS, CPS, Ping, Keystrokes, Coordinates, Direction, Armor Status, Armor Durability,
+  Potion Status, Combo Counter, Target Information, Reach Display, Attack Information, Crosshair Customization,
+  Hit Indicator, Toggle Sprint, Toggle Sneak, Sprint Status, Movement HUD.
+* **HUD layout** - default layout by screen region: FPS/CPS/Ping/Coordinates top-left, Direction top-centre,
+  Potion Status left, Armor Status/Durability right, combat info beside the crosshair and Target info below it,
+  Keystrokes with Sprint Status/Movement HUD bottom-right. Automatic elements re-arrange on window or GUI-scale change
+  and when elements are enabled/disabled; overlaps are pushed apart. Disabled elements wait in a tray at the bottom of
+  the editor.
+* **HUD editor** - drag and drop (snapping), resize (slider or wheel), colour, opacity, enable/disable (switch or
+  right click), arrow-key nudging, per-element reset, **Auto-arrange**, save, **overlap detection** with pulsing red
+  outlines and a warning banner (also shown on the HUD page).
+* **Tools** - Screenshot Manager, Configuration Manager, Keybind Manager, HUD Editor, Performance Monitor,
+  Server Information, Mod Information, Resource Pack Manager, Compatibility Checker.
+* **Configuration** - `.minecraft/config/foxzering/` (`config.json`, `modules.json`, `hud.json`, `profiles/`,
+  `exports/`); atomic background writes; corrupt files are renamed to `*.corrupt`.
 
 ### Fair play
 
-Everything is informational or uses vanilla behaviour. Nothing sends or alters packets, changes reach/hitboxes or
-automates actions. Toggle Sprint / Toggle Sneak simply switch on Minecraft's own sticky-key options (and restore them
-on disable). Coordinates, Direction, Armor Durability, Attack Information and all Movement modules are **off by default**.
-Check the rules of the server you play on.
+Everything is informational or uses vanilla behaviour; nothing alters packets or automates actions. Coordinates,
+Direction, Armor Durability, Attack Information and all Movement modules are off by default.
 
-### Known limits (by design)
+### Known limits
 
-* CPS is measured once per rendered frame, so it is exact only above ~60 FPS.
-* A hit is "confirmed" when the target's hurt animation starts within 0.5 s of your attack (another player damaging
-  the same target at the same instant can be counted). Reach is eye-to-hitbox distance measured client-side.
-* No mixins are used: every feature is built on Fabric API events and HUD layers, so there is no mixin that can break
-  on a Minecraft update. (The `mixin/` folder from the architecture list is therefore intentionally absent.)
+* CPS is sampled once per rendered frame (exact above ~60 FPS).
+* A hit is "confirmed" when the target's hurt animation starts within 0.5 s of your attack.
+* No mixins are used (Fabric API events and HUD layers only).
+* Text fields read key presses: lower-case letters, digits, space, `-` and `.`.
 
 ## Project structure
 
 ```
-src/main/java/com/foxzeringc/FoxzeringClient.java      common entrypoint (mod id, logger)
+buildSrc/                         build-time Remix Icon downloader + SVG rasteriser (plain Java)
+remix-icons.txt                   list of icon names to bundle
+src/main/resources/assets/foxzering-client/  lang, font (Poppins), icon.png, icons notice
 src/client/java/com/foxzeringc/client/
-  FoxzeringClientClient.java   client entrypoint: wiring of events, HUD layers, keybinds
-  config/    ConfigManager (JSON, profiles, import/export), GeneralConfig
-  keybind/   KeybindManager (vanilla KeyMappings, conflict detection)
-  modules/   Module, Category, ModuleManager, setting/ (Bool, Number, Color, Choice)
-    pvp/ combat/ visuals/ movement/ tools/
-  hud/       HudModule, TextHudModule, HudManager
-  render/    Gfx (all drawing), Icons, Logo, Colors, Theme
-  gui/       components/ (Ui toolkit, ScrollArea, ModuleList, TextField), pages/, screens/ (main window, HUD editor)
-  utils/     Compat (Minecraft API access), ClickTracker, TextUtil, SystemUtil
+  config/ keybind/ modules/(pvp combat visuals movement tools) hud/(HudModule, HudLayout, HudManager)
+  render/ (Gfx, Theme, Icons, Logo, Colors)  gui/(components, pages, screens)  utils/ (Compat ...)
 ```
 
 ## Verification status (please read)
 
-The project was written in an environment **without internet, Gradle cache or Minecraft jars**, so it has **not been
-compiled against the real Minecraft 26.3 / Fabric API sources and has not been run in the game**.
-What was verified: all 71 source files compile cleanly against hand-written stubs that mirror the API signatures
-used (this catches typos, missing imports and logic/type errors in FOXZERING's own code), the icon masks were
-inspected, the logo/icon were rendered and `fabric.mod.json` was reviewed.
-
-Minecraft 26.x renamed many rendering/input APIs. These are the calls based on documentation/memory that the real
-compiler has not yet confirmed. If `gradlew.bat clean build` reports an error, it is most likely in one of them, and
-nearly all live in two files (`utils/Compat.java`, `render/Gfx.java`):
-
-* `GuiGraphicsExtractor`: `fill`, `fillGradient`, `text(font, String, x, y, color, shadow)`, `item(stack, x, y)`,
-  `pose()`, `enableScissor/disableScissor`
-* `Gui#setScreen`, `Minecraft#screen`, `Minecraft#getFps()`, `ServerData#ip/name`
-* `KeyMappingHelper` package (`...client.keymapping.v1`), `KeyMapping.Category.register`, `KeyMapping#saveString`
-* `HudElement#extractRenderState`, `HudElementRegistry.replaceElement`
-* `Screen#extractRenderState`, `MouseButtonEvent#x()/y()/button()`, `KeyEvent#key()`
-* `PackRepository` methods and `Options#updateResourcePacks` (Resource Pack Manager)
-
-Not yet tested in game: every visual (layout, colours, glow), HUD editor dragging, key capture, the crosshair layer
-replacement, resource pack toggling, screenshot deletion and all combat tracking.
+* The sources are based on the version you uploaded (which already contained your real-API fixes:
+  `mc.gui.screen()`, `InputConstants.Type.KEYBOARD`).
+* In the authoring environment (no internet, no Minecraft jars) all sources compile against hand-written API stubs,
+  the Remix SVG converter was tested on a synthetic package, and the GUI/HUD layout was rendered offscreen in a
+  simulator in both themes to check geometry. **No build against the real Minecraft 26.3 and no in-game test could be
+  done there.** No JAR is included.
+* New API calls that the real compiler has not yet confirmed (look here first if the build fails):
+  `Style.withFont(new FontDescription.Resource(id))` and `Compat.hasResource` (`utils/Compat.java`),
+  `GuiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, w, h, regionW, regionH, texW, texH, color)`
+  (`render/Gfx.java`), and the `{"texture":{"blur":true}}` metadata used for smooth icon scaling.

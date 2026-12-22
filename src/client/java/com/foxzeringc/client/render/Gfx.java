@@ -2,7 +2,10 @@ package com.foxzeringc.client.render;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import com.foxzeringc.client.utils.Compat;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -15,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Gfx {
     /** Height of one text line in pixels. */
-    public static final int FONT_H = 9;
+    public static final int FONT_H = 10;
 
     private GuiGraphicsExtractor g;
     private Font font;
@@ -150,7 +153,7 @@ public final class Gfx {
 
     /** Draws text (optionally with vanilla shadow). */
     public void text(String s, int x, int y, int color, boolean shadow) {
-        g.text(font, s, x, y, color, shadow);
+        g.text(font, Compat.ui(s, false), x, y, color, shadow);
     }
 
     /** Draws text without shadow. */
@@ -168,10 +171,14 @@ public final class Gfx {
         text(s, rx - width(s), y, color, false);
     }
 
-    /** Fake bold by drawing the text twice. */
+    /** Draws text with the bold FOXZERING font. */
     public void textBold(String s, int x, int y, int color) {
-        text(s, x, y, color, false);
-        text(s, x + 1, y, color, false);
+        g.text(font, Compat.ui(s, true), x, y, color, false);
+    }
+
+    /** @return pixel width of the string in the bold font. */
+    public int widthBold(String s) {
+        return font.width(Compat.ui(s, true));
     }
 
     /** Draws text with extra spacing between letters. */
@@ -181,13 +188,18 @@ public final class Gfx {
             String ch = String.valueOf(s.charAt(i));
             if (bold) textBold(ch, cx, y, color);
             else text(ch, cx, y, color, false);
-            cx += width(ch) + spacing + (bold ? 1 : 0);
+            cx += (bold ? widthBold(ch) : width(ch)) + spacing;
         }
     }
 
     /** @return the pixel width of the string. */
     public int width(String s) {
-        return font.width(s);
+        return font.width(Compat.ui(s, false));
+    }
+
+    /** Draws a whole texture (any size) scaled into w x h, tinted by {@code color}, with smooth filtering. */
+    public void texture(Identifier id, int x, int y, int w, int h, int texSize, int color) {
+        g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0f, 0f, w, h, texSize, texSize, texSize, texSize, color);
     }
 
     // ---------------------------------------------------------------- transforms / clipping

@@ -59,7 +59,7 @@ public abstract class TextHudModule extends HudModule {
         List<String> list = lines(preview);
         boolean shadow = GeneralConfig.get().hud.shadow;
         for (int i = 0; i < list.size(); i++) {
-            g.text(list.get(i), x, y + i * 10, color.argb(), shadow);
+            g.text(list.get(i), x, y + i * 10, textColor(), shadow);
         }
     }
 }

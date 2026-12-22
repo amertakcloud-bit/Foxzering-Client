@@ -8,13 +8,20 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -44,7 +51,7 @@ public final class Compat {
 
     /** @return the screen currently shown, or {@code null} when playing. */
     public static Screen currentScreen() {
-        return mc().screen;
+        return mc().gui.screen();
     }
 
     /** @return GUI-scaled window width. */
@@ -106,7 +113,7 @@ public final class Compat {
     public static String keyName(int code) {
         if (isUnbound(code)) return "NONE";
         try {
-            String name = InputConstants.Type.KEYSYM.getOrCreate(code).getDisplayName().getString();
+            String name = InputConstants.Type.KEYBOARD.getOrCreate(code).getDisplayName().getString();
             return name.toUpperCase(Locale.ROOT);
         } catch (Throwable t) {
             return "KEY " + code;
@@ -161,5 +168,32 @@ public final class Compat {
     public static String serverVersion() {
         ServerData data = mc().getCurrentServer();
         return data == null || data.version == null ? "" : data.version.getString();
+    }
+
+    // ------------------------------------------------------------------ UI typography
+
+    private static final Style UI_STYLE = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("foxzering-client", "ui")));
+    private static final Style UI_BOLD_STYLE = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("foxzering-client", "ui_bold")));
+    private static final Map<String, Component> TEXT_CACHE = new HashMap<>();
+    private static final Map<String, Component> BOLD_CACHE = new HashMap<>();
+
+    /** @return the string as a component using the smooth FOXZERING TrueType font (cached). */
+    public static Component ui(String text, boolean bold) {
+        Map<String, Component> cache = bold ? BOLD_CACHE : TEXT_CACHE;
+        Component c = cache.get(text);
+        if (c == null) {
+            if (cache.size() > 600) cache.clear();
+            MutableComponent m = Component.literal(text);
+            c = m.setStyle(bold ? UI_BOLD_STYLE : UI_STYLE);
+            cache.put(text, c);
+        }
+        return c;
+    }
+
+    private static final Map<Identifier, Boolean> TEXTURE_CACHE = new HashMap<>();
+
+    /** @return true if a resource (texture) exists; results are cached. */
+    public static boolean hasResource(Identifier id) {
+        return TEXTURE_CACHE.computeIfAbsent(id, k -> mc().getResourceManager().getResource(k).isPresent());
     }
 }

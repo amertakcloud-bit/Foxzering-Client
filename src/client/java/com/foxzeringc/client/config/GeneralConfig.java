@@ -26,12 +26,13 @@ public final class GeneralConfig {
     /** Layout and size of the GUI. */
     public static final class Appearance {
         public float guiScale = 1.0f;
-        public int cornerRadius = 6;
+        public int cornerRadius = 12;
         public float backgroundDim = 0.55f;
     }
 
     /** Colour theme. */
     public static final class ThemeCfg {
+        public boolean light = false;
         public int accentPreset = 0;
         public float glow = 0.6f;
     }
@@ -78,7 +79,7 @@ public final class GeneralConfig {
         if (sound == null) sound = new Sound();
         if (hud == null) hud = new Hud();
         appearance.guiScale = clamp(appearance.guiScale, 0.6f, 1.6f);
-        appearance.cornerRadius = Math.max(0, Math.min(10, appearance.cornerRadius));
+        appearance.cornerRadius = Math.max(0, Math.min(16, appearance.cornerRadius));
         appearance.backgroundDim = clamp(appearance.backgroundDim, 0f, 0.9f);
         theme.accentPreset = Math.max(0, Math.min(4, theme.accentPreset));
         theme.glow = clamp(theme.glow, 0f, 1f);

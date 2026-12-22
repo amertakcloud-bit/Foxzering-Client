@@ -31,7 +31,7 @@ public final class CrosshairModule extends Module {
     /** @return true when this module should draw instead of the vanilla crosshair. */
     public boolean overridesVanilla() {
         Minecraft mc = Compat.mc();
-        return isEnabled() && mc.player != null && mc.screen == null && !mc.options.hideGui
+        return isEnabled() && mc.player != null && mc.gui.screen() == null
             && mc.options.getCameraType().isFirstPerson();
     }
 

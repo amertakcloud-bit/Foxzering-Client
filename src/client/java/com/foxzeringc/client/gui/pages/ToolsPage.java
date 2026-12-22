@@ -33,11 +33,11 @@ public final class ToolsPage implements Page {
                 open = null;
                 return;
             }
-            ui.g.textBold(open.name(), x + 80, y + 2, Colors.TEXT);
+            ui.g.textBold(open.name(), x + 80, y + 2, Theme.text());
             open.render(ui, x, y + 26, w, h - 26);
             return;
         }
-        ui.g.textBold("Tools", x, y, Colors.TEXT);
+        ui.g.textBold("Tools", x, y, Theme.text());
         ui.dim(x, y + 13, "Utilities for screenshots, configuration, performance and more.");
         int cols = 3;
         int gap = 8;
@@ -51,8 +51,8 @@ public final class ToolsPage implements Page {
             ui.card(cx, cy, cw, ch, hov);
             if (hov) ui.g.glow(cx, cy, cw, ch, Theme.radius(), Theme.accent(), Theme.glow() * 0.5f);
             Icons.draw(ui.g, t.icon(), cx + 12, cy + 12, 2, Theme.accent());
-            ui.g.text(t.name(), cx + 44, cy + 14, Colors.TEXT);
-            ui.g.text(TextUtil.clip(t.description(), Math.max(10, cw / 6)), cx + 12, cy + 44, Colors.TEXT_DIM);
+            ui.g.text(t.name(), cx + 44, cy + 14, Theme.text());
+            ui.g.text(TextUtil.clip(t.description(), Math.max(10, cw / 6)), cx + 12, cy + 44, Theme.textDim());
             if (ui.click(cx, cy, cw, ch)) {
                 open = t;
                 t.onOpen();

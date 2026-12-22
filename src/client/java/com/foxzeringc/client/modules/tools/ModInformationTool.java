@@ -1,5 +1,6 @@
 package com.foxzeringc.client.modules.tools;
 
+import com.foxzeringc.client.render.Theme;
 import com.foxzeringc.client.gui.components.ScrollArea;
 import com.foxzeringc.client.gui.components.TextField;
 import com.foxzeringc.client.gui.components.Ui;
@@ -56,9 +57,9 @@ public final class ModInformationTool implements Tool {
             if (!q.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(q) && !id.toLowerCase(Locale.ROOT).contains(q)) continue;
             if (scroll.visible(cy, 30)) {
                 ui.card(x, cy, w - 8, 28, false);
-                ui.g.text(TextUtil.clip(name, 34), x + 10, cy + 5, Colors.TEXT);
-                ui.g.text(id, x + 10, cy + 16, Colors.TEXT_DIM);
-                ui.g.textRight(TextUtil.clip(m.getMetadata().getVersion().getFriendlyString(), 28), x + w - 18, cy + 10, Colors.TEXT_DIM);
+                ui.g.text(TextUtil.clip(name, 34), x + 10, cy + 5, Theme.text());
+                ui.g.text(id, x + 10, cy + 16, Theme.textDim());
+                ui.g.textRight(TextUtil.clip(m.getMetadata().getVersion().getFriendlyString(), 28), x + w - 18, cy + 10, Theme.textDim());
             }
             cy += 32;
         }

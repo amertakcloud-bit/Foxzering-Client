@@ -1,5 +1,9 @@
 package com.foxzeringc.client.render;
 
+import com.foxzeringc.FoxzeringClient;
+import com.foxzeringc.client.utils.Compat;
+import net.minecraft.resources.Identifier;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -10,12 +14,61 @@ import java.util.Map;
  */
 public final class Icons {
     public static final int SIZE = 12;
+    /** Resolution of the generated Remix Icon textures. */
+    public static final int TEX = 48;
     private static final Map<String, boolean[][]> CACHE = new HashMap<>();
+    private static final Map<String, String> REMIX = new HashMap<>();
+    private static final Map<String, Identifier> IDS = new HashMap<>();
+
+    static {
+        String[][] m = {
+            {"home", "home-4-line"}, {"hud", "dashboard-line"}, {"pvp", "sword-line"}, {"combat", "crosshair-2-line"},
+            {"visuals", "eye-line"}, {"movement", "run-line"}, {"tools", "tools-line"}, {"settings", "settings-3-line"},
+            {"about", "information-line"}, {"search", "search-line"}, {"close", "close-line"}, {"check", "check-line"},
+            {"chevron_down", "arrow-down-s-line"}, {"chevron_right", "arrow-right-s-line"}, {"chevron_left", "arrow-left-s-line"},
+            {"plus", "add-line"}, {"folder", "folder-3-line"}, {"camera", "camera-line"}, {"keyboard", "keyboard-line"},
+            {"gauge", "dashboard-3-line"}, {"server", "server-line"}, {"box", "box-3-line"}, {"save", "save-3-line"},
+            {"download", "download-2-line"}, {"upload", "upload-2-line"}, {"trash", "delete-bin-6-line"},
+            {"reset", "refresh-line"}, {"shield", "shield-check-line"}, {"layers", "stack-line"}, {"bolt", "flashlight-line"},
+            {"target", "focus-3-line"}, {"sun", "sun-line"}, {"moon", "moon-line"}, {"warning", "error-warning-line"},
+            {"palette", "palette-line"}, {"drag", "drag-move-2-line"}, {"user", "user-3-line"}, {"cpu", "cpu-line"},
+            {"pulse", "pulse-line"}, {"grid", "layout-grid-line"}, {"volume", "volume-up-line"}, {"edit", "edit-line"}
+        };
+        for (String[] e : m) REMIX.put(e[0], e[1]);
+    }
 
     private Icons() {}
 
-    /** Draws a named icon at integer scale. */
+    /** @return the texture id of an icon if the Remix texture is bundled, otherwise null. */
+    private static Identifier remix(String name) {
+        String remix = REMIX.get(name);
+        if (remix == null) return null;
+        Identifier id = IDS.computeIfAbsent(name, k -> Identifier.fromNamespaceAndPath(FoxzeringClient.MOD_ID, "textures/icon/" + remix + ".png"));
+        return Compat.hasResource(id) ? id : null;
+    }
+
+    /** Draws a named icon; {@code scale} 1 = 14px, 2 = 28px (centred on the legacy 12px box). */
     public static void draw(Gfx g, String name, int x, int y, int scale, int color) {
+        Identifier tex = remix(name);
+        if (tex != null) {
+            g.texture(tex, x - scale, y - scale, 14 * scale, 14 * scale, TEX, color);
+            return;
+        }
+        drawMask(g, name, x, y, scale, color);
+    }
+
+    /** Draws an icon at an exact pixel size (Remix texture or scaled fallback). */
+    public static void drawSized(Gfx g, String name, int x, int y, int size, int color) {
+        Identifier tex = remix(name);
+        if (tex != null) {
+            g.texture(tex, x, y, size, size, TEX, color);
+        } else {
+            int sc = Math.max(1, Math.round(size / 12f));
+            drawMask(g, name, x + (size - SIZE * sc) / 2, y + (size - SIZE * sc) / 2, sc, color);
+        }
+    }
+
+    private static void drawMask(Gfx g, String name, int x, int y, int scale, int color) {
         boolean[][] m = mask(name);
         for (int row = 0; row < SIZE; row++) {
             int start = -1;
@@ -149,6 +202,20 @@ public final class Icons {
             case "bolt" -> {
                 line(m, 6, 0, 1, 6); line(m, 1, 6, 5, 6); line(m, 5, 6, 4, 11); line(m, 4, 11, 10, 4);
                 line(m, 10, 4, 6, 4); line(m, 6, 4, 9, 0); line(m, 9, 0, 6, 0);
+            }
+            case "sun" -> {
+                ring(m, 5.5, 5.5, 2.6);
+                line(m, 5, 0, 5, 1); line(m, 6, 0, 6, 1); line(m, 5, 10, 5, 11); line(m, 6, 10, 6, 11);
+                line(m, 0, 5, 1, 5); line(m, 0, 6, 1, 6); line(m, 10, 5, 11, 5); line(m, 10, 6, 11, 6);
+            }
+            case "moon" -> {
+                ring(m, 5.5, 5.5, 4.6);
+                for (int y = 0; y < SIZE; y++) for (int x = 0; x < SIZE; x++) if (Math.hypot(x - 8.2, y - 3.2) < 4.2) m[y][x] = false;
+                ring(m, 8.2, 3.2, 3.6);
+                for (int y = 0; y < SIZE; y++) for (int x = 0; x < SIZE; x++) if (Math.hypot(x + 0.5 - 5.5, y + 0.5 - 5.5) > 5.2) m[y][x] = false;
+            }
+            case "warning" -> {
+                line(m, 5, 1, 0, 10); line(m, 6, 1, 11, 10); line(m, 0, 10, 11, 10); line(m, 5, 4, 5, 7); line(m, 5, 9, 6, 9);
             }
             case "target" -> {
                 ring(m, 5.5, 5.5, 5.0); ring(m, 5.5, 5.5, 2.2);

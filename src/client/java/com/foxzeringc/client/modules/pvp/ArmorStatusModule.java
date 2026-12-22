@@ -63,7 +63,7 @@ public final class ArmorStatusModule extends HudModule {
                     g.fill(x, ry + 15, 16, 1, 0xFF000000);
                     g.fill(x, ry + 15, Math.max(1, Math.round(16 * ratio)), 1, c);
                 }
-                if (percent.on()) g.text(Math.round(ratio * 100) + "%", x + 20, ry + 4, color.argb(), true);
+                if (percent.on()) g.text(Math.round(ratio * 100) + "%", x + 20, ry + 4, textColor(), true);
             }
         }
     }

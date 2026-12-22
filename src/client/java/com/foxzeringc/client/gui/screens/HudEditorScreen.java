@@ -3,7 +3,9 @@ package com.foxzeringc.client.gui.screens;
 import com.foxzeringc.client.config.ConfigManager;
 import com.foxzeringc.client.config.GeneralConfig;
 import com.foxzeringc.client.gui.components.Ui;
+import com.foxzeringc.client.hud.HudLayout;
 import com.foxzeringc.client.hud.HudModule;
+import com.foxzeringc.client.render.Icons;
 import com.foxzeringc.client.modules.ModuleManager;
 import com.foxzeringc.client.modules.setting.ColorSetting;
 import com.foxzeringc.client.render.Colors;
@@ -40,6 +42,7 @@ public class HudEditorScreen extends Screen {
     private boolean snappedV;
     private boolean snappedH;
     private String status = "";
+    private List<HudModule[]> collisions = List.of();
 
     public HudEditorScreen() {
         super(Component.literal("FOXZERING HUD Editor"));
@@ -55,10 +58,13 @@ public class HudEditorScreen extends Screen {
         long now = System.nanoTime();
         float dt = (now - lastNanos) / 1.0e9f;
         lastNanos = now;
+        Theme.update(dt);
         ui.begin(graphics, mouseX, mouseY, dt);
         Gfx g = ui.g;
         int w = width;
         int h = height;
+        HudLayout.ensure(g, w, h);
+        collisions = HudLayout.collisions(g, w, h);
         GeneralConfig.Hud cfg = GeneralConfig.get().hud;
 
         g.fill(0, 0, w, h, Colors.alpha(0xFF000000, 90));
@@ -68,13 +74,25 @@ public class HudEditorScreen extends Screen {
         }
 
         List<HudModule> all = ModuleManager.hudModules();
+        int mx0 = (int) ui.mx;
+        int my0 = (int) ui.my;
         for (HudModule m : all) {
             if (m.isEnabled()) {
                 m.renderHud(g, true, w, h, 1f);
             } else {
                 int[] b = m.bounds(g, true, w, h);
                 g.roundOutline(b[0], b[1], b[2], b[3], 3, Colors.alpha(Colors.TEXT_DIM, 90));
-                g.textCentered(m.name, b[0] + b[2] / 2, b[1] + b[3] / 2 - 4, Colors.alpha(Colors.TEXT_DIM, 160));
+                if (g.width(m.name) < b[2] - 4) g.textCentered(m.name, b[0] + b[2] / 2, b[1] + b[3] / 2 - 4, Colors.alpha(Colors.TEXT_DIM, 200));
+                else if (mx0 >= b[0] && my0 >= b[1] && mx0 < b[0] + b[2] && my0 < b[1] + b[3]) ui.tooltip = m.name + " (disabled)";
+            }
+        }
+        if (!collisions.isEmpty()) {
+            int pulse = 120 + Math.round(100 * (float) Math.abs(Math.sin(System.currentTimeMillis() / 300.0)));
+            for (HudModule[] pair : collisions) {
+                for (HudModule m : pair) {
+                    int[] b = m.bounds(g, true, w, h);
+                    g.roundOutline(b[0] - 2, b[1] - 2, b[2] + 4, b[3] + 4, 4, Colors.alpha(Colors.RED, pulse));
+                }
             }
         }
         if (selected != null) drawSelection(g, selected);
@@ -98,7 +116,7 @@ public class HudEditorScreen extends Screen {
         for (int i = 0; i < 4; i++) {
             int hx = b[0] - 2 + (i % 2) * (b[2] - 2);
             int hy = b[1] - 2 + (i / 2) * (b[3] - 2);
-            g.fill(hx, hy, 4, 4, Colors.TEXT);
+            g.fill(hx, hy, 4, 4, Theme.text());
         }
         g.text(m.name, b[0], Math.max(2, b[1] - 12), Theme.accent(), true);
     }
@@ -106,26 +124,40 @@ public class HudEditorScreen extends Screen {
     /** Draws the top bar and bottom panel. Returns true when the mouse is over one of them. */
     private boolean drawChrome(Gfx g, int w, int h) {
         // top bar
-        int barW = Math.min(w - 20, 520);
+        int barW = Math.min(w - 20, 640);
         int bx = (w - barW) / 2;
-        g.roundRect(bx, 8, barW, 30, 6, Colors.alpha(Colors.BG_SECONDARY, 235));
-        g.roundOutline(bx, 8, barW, 30, 6, Colors.alpha(Theme.accentDark(), 220));
-        g.textBold("HUD EDITOR", bx + 10, 19, Theme.accent());
-        g.text("Drag to move   Scroll to resize   Right-click toggles", bx + 92, 19, Colors.TEXT_DIM);
-        boolean over = ui.hover(bx, 8, barW, 30);
-        if (ui.button(bx + barW - 62, 12, 54, 22, "Done", "check", true)) onClose();
+        g.roundRect(bx, 8, barW, 32, 12, Colors.alpha(Theme.panel(), 240));
+        g.roundOutline(bx, 8, barW, 32, 12, Theme.border());
+        g.textBold("HUD Editor", bx + 14, 20, Theme.accent());
+        g.text("Drag to move  |  Scroll to resize  |  Right-click to toggle", bx + 100, 20, Theme.textDim());
+        boolean over = ui.hover(bx, 8, barW, 32);
+        if (ui.button(bx + barW - 62 - 112, 13, 106, 22, "Auto-arrange", "layers", false)) {
+            HudLayout.arrangeAll(g, w, h);
+            selected = null;
+            status = "Default layout restored";
+        }
+        if (ui.button(bx + barW - 62, 13, 54, 22, "Done", "check", true)) onClose();
+        if (!collisions.isEmpty()) {
+            HudModule[] first = collisions.get(0);
+            String msg = "Overlap: " + first[0].name + " and " + first[1].name + (collisions.size() > 1 ? "  (+" + (collisions.size() - 1) + " more)" : "");
+            int mw = g.width(msg) + 44;
+            int mx = (w - mw) / 2;
+            g.roundRect(mx, 46, mw, 22, 11, Colors.alpha(Colors.RED, 230));
+            Icons.drawSized(g, "warning", mx + 10, 51, 12, 0xFFFFFFFF);
+            g.text(msg, mx + 28, 53, 0xFFFFFFFF);
+        }
 
         // bottom panel
-        int pw = Math.min(w - 20, 560);
+        int pw = Math.min(w - 20, 660);
         int ph = 78;
         int px = (w - pw) / 2;
         int py = h - ph - 10;
-        g.roundRect(px, py, pw, ph, 6, Colors.alpha(Colors.BG_SECONDARY, 240));
-        g.roundOutline(px, py, pw, ph, 6, Colors.alpha(Theme.accentDark(), 220));
+        g.roundRect(px, py, pw, ph, 14, Colors.alpha(Theme.panel(), 245));
+        g.roundOutline(px, py, pw, ph, 14, Theme.border());
         over |= ui.hover(px, py, pw, ph);
 
         if (selected == null) {
-            g.text("Click an element to select it, then adjust it here.", px + 12, py + 12, Colors.TEXT_DIM);
+            g.text("Click an element to select it, then adjust it here.", px + 12, py + 12, Theme.textDim());
             if (ui.button(px + 12, py + 44, 130, 22, "Reset all positions", "reset", false)) {
                 for (HudModule m : ModuleManager.hudModules()) m.resetPosition();
                 status = "All positions reset";
@@ -133,19 +165,24 @@ public class HudEditorScreen extends Screen {
             if (ui.button(px + 150, py + 44, 80, 22, "Save", "save", false)) save();
         } else {
             HudModule m = selected;
-            g.textBold(m.name, px + 12, py + 9, Colors.TEXT);
+            g.textBold(m.name, px + 12, py + 9, Theme.text());
             boolean on = ui.toggle(px + pw - 12 - 26, py + 8, "he.on", m.isEnabled());
             if (on != m.isEnabled()) m.setEnabled(on);
-            g.textRight(on ? "Enabled" : "Disabled", px + pw - 46, py + 10, Colors.TEXT_DIM);
+            g.textRight(on ? "Enabled" : "Disabled", px + pw - 46, py + 10, Theme.textDim());
 
-            g.text("Scale", px + 12, py + 31, Colors.TEXT_DIM);
-            double s = ui.slider("he.scale", px + 56, py + 29, 130, m.scale.val(), m.scale.min, m.scale.max);
+            g.text("Scale", px + 14, py + 31, Theme.textDim());
+            double s = ui.slider("he.scale", px + 54, py + 29, 110, m.scale.val(), m.scale.min, m.scale.max);
             if (Math.abs(s - m.scale.val()) > 1e-9) m.scale.set(s);
-            g.text(TextUtil.fmt(m.scale.val(), 1) + "x", px + 194, py + 31, Colors.TEXT);
+            g.text(TextUtil.fmt(m.scale.val(), 1) + "x", px + 172, py + 31, Theme.text());
 
-            g.text("Colour", px + 244, py + 31, Colors.TEXT_DIM);
-            int c = ui.swatches("he.color", px + 290, py + 29, ColorSetting.PALETTE, m.color.argb());
+            g.text("Colour", px + 214, py + 31, Theme.textDim());
+            int c = ui.swatches("he.color", px + 260, py + 29, ColorSetting.PALETTE, m.color.argb());
             if ((c & 0xFFFFFF) != (m.color.argb() & 0xFFFFFF)) m.color.set(c);
+
+            g.text("Opacity", px + 410, py + 31, Theme.textDim());
+            double op = ui.slider("he.opacity", px + 462, py + 29, 100, m.opacity.val(), m.opacity.min, m.opacity.max);
+            if (Math.abs(op - m.opacity.val()) > 1e-9) m.opacity.set(op);
+            g.text(Math.round(m.opacity.val() * 100) + "%", px + 570, py + 31, Theme.text());
 
             if (ui.button(px + 12, py + 48, 100, 22, "Reset element", "reset", false)) {
                 m.resetPosition();

@@ -44,7 +44,7 @@ public final class TargetInfoModule extends HudModule {
         float max = t == null ? 20f : Math.max(1f, t.getMaxHealth());
         float ratio = Math.max(0f, Math.min(1f, hp / max));
         boolean shadow = GeneralConfig.get().hud.shadow;
-        g.text(TextUtil.clip(name, 18), x, y, color.argb(), shadow);
+        g.text(TextUtil.clip(name, 18), x, y, textColor(), shadow);
         g.textRight(TextUtil.fmt(hp, 1), x + W, y, Colors.ratioColor(ratio));
         g.roundRect(x, y + 11, W, 6, 2, 0xFF050505);
         int fill = Math.round((W - 2) * ratio);

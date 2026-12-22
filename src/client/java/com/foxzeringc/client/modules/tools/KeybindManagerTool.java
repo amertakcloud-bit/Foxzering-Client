@@ -59,7 +59,7 @@ public final class KeybindManagerTool implements Tool {
         for (int i = 0; i < conflicts.size(); i++) ui.g.text(conflicts.get(i), x + 12, cy + 28 + i * 14, Colors.YELLOW);
         cy += ch + 8;
 
-        ui.g.text("Open GUI", x + 12, cy + 7, Colors.TEXT);
+        ui.g.text("Open GUI", x + 12, cy + 7, Theme.text());
         ui.g.textRight(Compat.keyName(KeybindManager.openKeyCode()), x + cw - 12, cy + 7, Theme.accent());
         cy += 22;
         if (!message.isEmpty()) {
@@ -69,8 +69,8 @@ public final class KeybindManagerTool implements Tool {
         for (Module m : ModuleManager.all()) {
             if (scroll.visible(cy, 26)) {
                 ui.card(x, cy, cw, 24, false);
-                ui.g.text(m.name, x + 10, cy + 8, Colors.TEXT);
-                ui.g.text(m.category.label, x + 170, cy + 8, Colors.TEXT_DIM);
+                ui.g.text(m.name, x + 10, cy + 8, Theme.text());
+                ui.g.text(m.category.label, x + 170, cy + 8, Theme.textDim());
                 String label = capturing == m ? "Press key..." : Compat.keyName(m.getKeyCode());
                 if (ui.button(x + cw - 10 - 150, cy + 3, 90, 18, label, null, capturing == m)) capturing = capturing == m ? null : m;
                 if (ui.button(x + cw - 10 - 56, cy + 3, 56, 18, "Clear", null, false)) {

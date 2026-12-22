@@ -1,0 +1,2 @@
+Icons are from Remix Icon (https://github.com/Remix-Design/RemixIcon), used under the Remix Icon License.
+They are fetched from the official package at build time (see generateRemixIcons in build.gradle and remix-icons.txt).

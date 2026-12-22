@@ -52,7 +52,7 @@ public final class PotionStatusModule extends TextHudModule {
         List<String> list = lines(preview);
         boolean shadow = GeneralConfig.get().hud.shadow;
         for (int i = 0; i < list.size(); i++) {
-            int c = tint.on() && i < colors.size() ? lighten(colors.get(i)) : color.argb();
+            int c = tint.on() && i < colors.size() ? lighten(colors.get(i)) : textColor();
             g.text(list.get(i), x, y + i * 10, c, shadow);
         }
     }

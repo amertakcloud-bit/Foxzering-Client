@@ -14,6 +14,7 @@ import net.minecraft.client.Options;
 /** WASD, space bar and mouse buttons overlay with smooth press animation. */
 public final class KeystrokesModule extends HudModule {
     private static final int KEY = 18;
+    private static final int MOUSE_H = 26;
     private static final int GAP = 2;
 
     private final BoolSetting space = add(new BoolSetting("space", "Space bar", "Show the jump key", true));
@@ -39,7 +40,7 @@ public final class KeystrokesModule extends HudModule {
     protected int contentHeight(boolean preview) {
         int h = KEY * 2 + GAP;
         if (space.on()) h += GAP + 10;
-        if (mouse.on()) h += GAP + KEY;
+        if (mouse.on()) h += GAP + MOUSE_H;
         return h;
     }
 
@@ -49,12 +50,12 @@ public final class KeystrokesModule extends HudModule {
         int bg = Colors.lerp(0xC0121212, Colors.alpha(Theme.accent(), 0xE0), anim[i]);
         g.roundRect(x, y, w, h, 3, bg);
         g.roundOutline(x, y, w, h, 3, Colors.lerp(Colors.alpha(Theme.accentDark(), 150), 0xFFFFFFFF, anim[i] * 0.6f));
-        int tc = Colors.lerp(color.argb(), 0xFFFFFFFF, anim[i]);
+        int tc = Colors.lerp(textColor(), 0xFFFFFFFF, anim[i]);
         if (sub == null) {
-            g.textCentered(label, x + w / 2, y + (h - 8) / 2, tc);
+            g.textCentered(label, x + w / 2, y + (h - 9) / 2, tc);
         } else {
-            g.textCentered(label, x + w / 2, y + 2, tc);
-            g.textCentered(sub, x + w / 2, y + 10, Colors.alpha(tc, 200));
+            g.textCentered(label, x + w / 2, y + 3, tc);
+            g.textCentered(sub, x + w / 2, y + 14, Colors.alpha(tc, 200));
         }
     }
 
@@ -62,7 +63,7 @@ public final class KeystrokesModule extends HudModule {
     protected void drawContent(Gfx g, int x, int y, boolean preview) {
         Minecraft mc = Compat.mc();
         Options o = mc.options;
-        boolean live = mc.screen == null;
+        boolean live = mc.gui.screen() == null;
         int cx = x + KEY + GAP;
         keyBox(g, 0, cx, y, KEY, KEY, "W", live && o.keyUp.isDown(), null);
         int row2 = y + KEY + GAP;
@@ -72,13 +73,13 @@ public final class KeystrokesModule extends HudModule {
         int ny = row2 + KEY + GAP;
         if (space.on()) {
             keyBox(g, 4, x, ny, KEY * 3 + GAP * 2, 10, "", live && o.keyJump.isDown(), null);
-            g.fill(x + KEY, ny + 4, KEY + GAP * 2, 1, Colors.lerp(color.argb(), 0xFFFFFFFF, anim[4]));
+            g.fill(x + KEY, ny + 4, KEY + GAP * 2, 1, Colors.lerp(textColor(), 0xFFFFFFFF, anim[4]));
             ny += 10 + GAP;
         }
         if (mouse.on()) {
             int w = (KEY * 3 + GAP * 2 - GAP) / 2;
-            keyBox(g, 5, x, ny, w, KEY, "LMB", live && o.keyAttack.isDown(), ClickTracker.left() + " CPS");
-            keyBox(g, 6, x + w + GAP, ny, w, KEY, "RMB", live && o.keyUse.isDown(), ClickTracker.right() + " CPS");
+            keyBox(g, 5, x, ny, w, MOUSE_H, "LMB", live && o.keyAttack.isDown(), ClickTracker.left() + " CPS");
+            keyBox(g, 6, x + w + GAP, ny, w, MOUSE_H, "RMB", live && o.keyUse.isDown(), ClickTracker.right() + " CPS");
         }
     }
 }

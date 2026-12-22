@@ -14,11 +14,11 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class AboutPage implements Page {
     @Override
     public void render(Ui ui, int x, int y, int w, int h) {
-        ui.g.textBold("About", x, y, Colors.TEXT);
+        ui.g.textBold("About", x, y, Theme.text());
         int cw = w - 8;
         ui.card(x, y + 22, cw, 92, false);
         Logo.mark(ui.g, x + 16, y + 36, 56, true);
-        ui.g.textSpaced("FOXZERING", x + 88, y + 40, Colors.TEXT, 2, true);
+        ui.g.textSpaced("FOXZERING", x + 88, y + 40, Theme.text(), 2, true);
         ui.g.textSpaced("CLIENT", x + 88, y + 54, Theme.accent(), 4, false);
         ui.dim(x + 88, y + 72, "A premium black & red Fabric client for PvP players.");
         ui.dim(x + 88, y + 85, "Client-side only. No exploits, no server tricks.");
@@ -35,7 +35,7 @@ public final class AboutPage implements Page {
         };
         for (int i = 0; i < rows.length; i++) {
             ui.dim(x + 12, cy + 30 + i * 15, rows[i][0]);
-            ui.g.text(rows[i][1], x + 120, cy + 30 + i * 15, Colors.TEXT);
+            ui.g.text(rows[i][1], x + 120, cy + 30 + i * 15, Theme.text());
         }
         cy += 120;
         if (ui.button(x, cy, 150, 20, "Open config folder", "folder", false)) SystemUtil.openFolder(ConfigManager.dir());

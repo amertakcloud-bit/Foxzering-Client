@@ -44,13 +44,15 @@ public final class SettingsPage implements Page {
 
         section(ui, "Appearance & GUI scale", 3);
         c.appearance.guiScale = (float) slider(ui, "GUI scale", "ap.scale", c.appearance.guiScale, 0.6, 1.6, 2);
-        c.appearance.cornerRadius = (int) Math.round(slider(ui, "Corner radius", "ap.radius", c.appearance.cornerRadius, 0, 10, 0));
+        c.appearance.cornerRadius = (int) Math.round(slider(ui, "Corner radius", "ap.radius", c.appearance.cornerRadius, 0, 16, 0));
         c.appearance.backgroundDim = (float) slider(ui, "Background dim", "ap.dim", c.appearance.backgroundDim, 0, 0.9, 2);
         endSection();
 
-        section(ui, "Theme", 2);
+        section(ui, "Theme", 3);
+        boolean light = toggle(ui, "Light mode", "th.light", c.theme.light);
+        if (light != c.theme.light) c.theme.light = light;
         int chipX = px + 14;
-        ui.g.text("Accent colour", chipX, cy + 5, Colors.TEXT_DIM);
+        ui.g.text("Accent colour", chipX, cy + 5, Theme.textDim());
         int cx = px + pw - 14;
         for (int i = Theme.PRESET_NAMES.length - 1; i >= 0; i--) {
             String n = Theme.PRESET_NAMES[i];
@@ -77,7 +79,7 @@ public final class SettingsPage implements Page {
         endSection();
 
         section(ui, "Keybinds", 2);
-        ui.g.text("Open GUI key", px + 14, cy + 8, Colors.TEXT_DIM);
+        ui.g.text("Open GUI key", px + 14, cy + 8, Theme.textDim());
         String label = capturingOpen ? "Press key..." : Compat.keyName(KeybindManager.openKeyCode());
         if (ui.button(px + pw - 14 - 110, cy + 3, 110, 18, label, null, capturingOpen)) capturingOpen = !capturingOpen;
         cy += ROW;
@@ -116,7 +118,7 @@ public final class SettingsPage implements Page {
         y += 14;
         if (exports.isEmpty()) ui.dim(px + 14, y + 4, "No exported files yet.");
         for (int i = 0; i < shown; i++) {
-            ui.g.text(TextUtil.clip(exports.get(i), 40), px + 14, y + 5, Colors.TEXT);
+            ui.g.text(TextUtil.clip(exports.get(i), 40), px + 14, y + 5, Theme.text());
             if (ui.button(px + pw - 14 - 80, y, 80, 18, "Import", "download", false)) {
                 ConfigManager.importFile(ConfigManager.exportsDir().resolve(exports.get(i)));
             }
@@ -149,7 +151,7 @@ public final class SettingsPage implements Page {
     }
 
     private boolean toggle(Ui ui, String label, String id, boolean value) {
-        ui.g.text(label, px + 14, cy + 8, Colors.TEXT_DIM);
+        ui.g.text(label, px + 14, cy + 8, Theme.textDim());
         boolean nv = ui.toggle(px + pw - 14 - 26, cy + 5, "set:" + id, value);
         if (nv != value) changed = true;
         cy += ROW;
@@ -157,8 +159,8 @@ public final class SettingsPage implements Page {
     }
 
     private double slider(Ui ui, String label, String id, double value, double min, double max, int decimals) {
-        ui.g.text(label, px + 14, cy + 8, Colors.TEXT_DIM);
-        ui.g.textRight(TextUtil.fmt(value, decimals), px + pw - 14, cy + 8, Colors.TEXT);
+        ui.g.text(label, px + 14, cy + 8, Theme.textDim());
+        ui.g.textRight(TextUtil.fmt(value, decimals), px + pw - 14, cy + 8, Theme.text());
         double nv = ui.slider("set:" + id, px + pw - 14 - 180, cy + 5, 120, value, min, max);
         if (Math.abs(nv - value) > 1e-9) changed = true;
         cy += ROW;

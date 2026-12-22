@@ -30,19 +30,19 @@ public final class TextField {
             if (hov) ui.clicked = false;
         }
         int r = Math.max(3, Theme.radius() - 2);
-        ui.g.roundRect(x, y, w, 18, r, Colors.BG_SECONDARY);
-        ui.g.roundOutline(x, y, w, 18, r, focused ? Theme.accent() : (hov ? Colors.alpha(Theme.accentDark(), 220) : Colors.BORDER));
+        ui.g.roundRect(x, y, w, 18, r, Theme.secondary());
+        ui.g.roundOutline(x, y, w, 18, r, focused ? Theme.accent() : (hov ? Colors.alpha(Theme.accent(), 140) : Theme.border()));
         int tx = x + 6;
         if (searchIcon) {
-            Icons.draw(ui.g, "search", x + 5, y + 3, 1, Colors.TEXT_DIM);
+            Icons.draw(ui.g, "search", x + 5, y + 3, 1, Theme.textDim());
             tx += 15;
         }
         if (text.isEmpty() && !focused) {
-            ui.g.text(hint, tx, y + 5, Colors.alpha(Colors.TEXT_DIM, 150));
+            ui.g.text(hint, tx, y + 5, Colors.alpha(Theme.textDim(), 150));
         } else {
             String shown = text;
             while (shown.length() > 1 && ui.g.width(shown) > w - (tx - x) - 12) shown = shown.substring(1);
-            ui.g.text(shown, tx, y + 5, Colors.TEXT);
+            ui.g.text(shown, tx, y + 5, Theme.text());
             if (focused && (System.currentTimeMillis() / 500) % 2 == 0) {
                 ui.g.fill(tx + ui.g.width(shown) + 1, y + 4, 1, 10, Theme.accent());
             }

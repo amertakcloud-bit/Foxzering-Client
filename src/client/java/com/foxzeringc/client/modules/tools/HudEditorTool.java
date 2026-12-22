@@ -1,5 +1,6 @@
 package com.foxzeringc.client.modules.tools;
 
+import com.foxzeringc.client.render.Theme;
 import com.foxzeringc.client.gui.components.Ui;
 import com.foxzeringc.client.gui.screens.HudEditorScreen;
 import com.foxzeringc.client.hud.HudModule;
@@ -37,6 +38,6 @@ public final class HudEditorTool implements Tool {
         }
         int enabled = 0;
         for (HudModule m : ModuleManager.hudModules()) if (m.isEnabled()) enabled++;
-        ui.g.text(enabled + " of " + ModuleManager.hudModules().size() + " HUD elements enabled", x + 4, y + 106, Colors.TEXT_DIM);
+        ui.g.text(enabled + " of " + ModuleManager.hudModules().size() + " HUD elements enabled", x + 4, y + 106, Theme.textDim());
     }
 }

@@ -1,5 +1,6 @@
 package com.foxzeringc.client.modules.tools;
 
+import com.foxzeringc.client.render.Theme;
 import com.foxzeringc.FoxzeringClient;
 import com.foxzeringc.client.config.ConfigManager;
 import com.foxzeringc.client.gui.components.Ui;
@@ -81,8 +82,8 @@ public final class CompatibilityCheckerTool implements Tool {
             ui.card(x, cy, w - 8, 28, false);
             int col = c.status() == Status.OK ? Colors.GREEN : (c.status() == Status.WARN ? Colors.YELLOW : Colors.RED);
             Icons.draw(ui.g, c.status() == Status.OK ? "check" : (c.status() == Status.WARN ? "about" : "close"), x + 10, cy + 8, 1, col);
-            ui.g.text(c.name(), x + 30, cy + 6, Colors.TEXT);
-            ui.g.text(c.detail(), x + 30, cy + 17, Colors.TEXT_DIM);
+            ui.g.text(c.name(), x + 30, cy + 6, Theme.text());
+            ui.g.text(c.detail(), x + 30, cy + 17, Theme.textDim());
             cy += 32;
         }
     }

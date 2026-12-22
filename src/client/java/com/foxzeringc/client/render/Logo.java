@@ -34,9 +34,9 @@ public final class Logo {
         g.polygon(scaled(SNOUT, s, x, y), Colors.alpha(0xFFFFFFFF, 235));
         g.polygon(scaled(EAR_L, s, x, y), Theme.accentDark());
         g.polygon(scaled(EAR_R, s, x, y), Theme.accentDark());
-        g.polygon(scaled(EYE_L, s, x, y), Colors.BG_MAIN);
-        g.polygon(scaled(EYE_R, s, x, y), Colors.BG_MAIN);
-        g.polygon(scaled(NOSE, s, x, y), Colors.BG_MAIN);
+        g.polygon(scaled(EYE_L, s, x, y), Theme.bg());
+        g.polygon(scaled(EYE_R, s, x, y), Theme.bg());
+        g.polygon(scaled(NOSE, s, x, y), Theme.bg());
     }
 
     /** Draws the mark followed by the spaced "FOXZERING" wordmark and a small subtitle. */
@@ -44,7 +44,7 @@ public final class Logo {
         mark(g, x, y, markSize, true);
         int tx = x + markSize + 8;
         int ty = y + (subtitle ? markSize / 2 - 10 : markSize / 2 - 4);
-        g.textSpaced("FOXZERING", tx, ty, Colors.TEXT, 1, true);
+        g.textSpaced("FOXZERING", tx, ty, Theme.text(), 1, true);
         if (subtitle) g.textSpaced("CLIENT", tx, ty + 11, Theme.accent(), 3, false);
         return tx + g.width("FOXZERING") + 9 * 2;
     }

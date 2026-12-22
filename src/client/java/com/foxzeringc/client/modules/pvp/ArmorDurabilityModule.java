@@ -57,7 +57,7 @@ public final class ArmorDurabilityModule extends TextHudModule {
         int line = 0;
         for (int i = 0; i < SLOTS.length && line < list.size(); i++) {
             if (ratios[i] < 0f) continue;
-            int c = colored.on() ? Colors.ratioColor(ratios[i]) : color.argb();
+            int c = colored.on() ? Colors.ratioColor(ratios[i]) : textColor();
             g.text(list.get(line++), x, y + (line - 1) * 10, c, shadow);
         }
     }

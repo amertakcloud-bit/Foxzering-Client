@@ -70,15 +70,15 @@ public final class ModuleList {
         boolean hov = ui.hover(x, y, w, HEADER);
         ui.card(x, y, w, h, hov);
         if (m.isEnabled()) {
-            ui.g.roundRect(x + 3, y + 8, 3, HEADER - 16, 1, Theme.accent());
+            ui.g.roundRect(x + 7, y + 11, 3, HEADER - 22, 1, Theme.accent());
         }
         int tgX = x + w - 38;
         int bindW = 64;
         int bindX = tgX - 12 - bindW;
 
-        Icons.draw(ui.g, open ? "chevron_down" : "chevron_right", x + 12, y + 15, 1, Colors.TEXT_DIM);
-        ui.g.text(m.name, x + 28, y + 9, m.isEnabled() ? Colors.TEXT : 0xFFC8C8C8, false);
-        ui.g.text(fit(ui, m.description, bindX - x - 38), x + 28, y + 23, Colors.TEXT_DIM);
+        Icons.draw(ui.g, open ? "chevron_down" : "chevron_right", x + 16, y + 15, 1, Theme.textDim());
+        ui.g.text(m.name, x + 34, y + 9, m.isEnabled() ? Theme.text() : 0xFFC8C8C8, false);
+        ui.g.text(fit(ui, m.description, bindX - x - 44), x + 34, y + 23, Theme.textDim());
 
         boolean newState = ui.toggle(tgX, y + 14, "m:" + m.id, m.isEnabled());
         if (newState != m.isEnabled()) m.setEnabled(newState);
@@ -96,7 +96,7 @@ public final class ModuleList {
 
         if (!open) return;
         int ry = y + HEADER + 4;
-        ui.g.fill(x + 12, ry - 3, w - 24, 1, Colors.BORDER);
+        ui.g.fill(x + 12, ry - 3, w - 24, 1, Theme.border());
         for (Setting<?> s : m.settings()) {
             setting(ui, m, s, x + 14, ry, w - 28);
             ry += ROW;
@@ -109,14 +109,14 @@ public final class ModuleList {
 
     private void setting(Ui ui, Module m, Setting<?> s, int x, int y, int w) {
         if (ui.hover(x, y, w, ROW)) ui.tooltip = s.description;
-        ui.g.text(s.name, x, y + 8, Colors.TEXT_DIM);
+        ui.g.text(s.name, x, y + 8, Theme.textDim());
         int right = x + w;
         String id = m.id + ":" + s.id;
         if (s instanceof BoolSetting b) {
             boolean nv = ui.toggle(right - 26, y + 5, id, b.on());
             if (nv != b.on()) b.set(nv);
         } else if (s instanceof NumberSetting n) {
-            ui.g.textRight(TextUtil.fmt(n.val(), n.decimals), right, y + 8, Colors.TEXT);
+            ui.g.textRight(TextUtil.fmt(n.val(), n.decimals), right, y + 8, Theme.text());
             double nv = ui.slider(id, right - 170, y + 5, 110, n.val(), n.min, n.max);
             if (Math.abs(nv - n.val()) > 1e-9) n.set(nv);
         } else if (s instanceof ColorSetting c) {

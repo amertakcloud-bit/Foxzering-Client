@@ -25,12 +25,14 @@ public abstract class HudModule extends Module {
     public final NumberSetting scale;
     public final ColorSetting color;
     public final BoolSetting background;
+    public final NumberSetting opacity;
 
     private float fx;
     private float fy;
     private final float defaultFx;
     private final float defaultFy;
     private int failures;
+    private boolean placed;
 
     protected HudModule(String id, String name, String description, Category category,
                         boolean defaultEnabled, float defaultFx, float defaultFy) {
@@ -41,6 +43,7 @@ public abstract class HudModule extends Module {
         this.fy = defaultFy;
         this.scale = add(new NumberSetting("scale", "Scale", "Size of the HUD element", 1.0, 0.5, 3.0, 0.1, 1));
         this.color = add(new ColorSetting("color", "Text colour", "Colour of the text", Colors.TEXT));
+        this.opacity = add(new NumberSetting("opacity", "Opacity", "Transparency of text and background", 1.0, 0.2, 1.0, 0.05, 2));
         this.background = add(new BoolSetting("background", "Background", "Draw a rounded panel behind the element", defaultBackground()));
     }
 
@@ -57,6 +60,27 @@ public abstract class HudModule extends Module {
 
     /** Draws the content with its top-left corner at (x, y) in unscaled pixels. */
     protected abstract void drawContent(Gfx g, int x, int y, boolean preview);
+
+    /** @return the text colour including the element opacity. */
+    protected int textColor() {
+        return Colors.mulAlpha(color.argb(), opacity.f());
+    }
+
+    /** @return true if the user positioned this element manually (otherwise the default layout is used). */
+    public boolean isPlaced() {
+        return placed;
+    }
+
+    /** Forgets the manual position so that the default layout places the element again. */
+    public void clearPlacement() {
+        placed = false;
+    }
+
+    /** Sets the position chosen by the default layout (not saved, not manual). */
+    public void setAutoPosition(int px, int py, int guiW, int guiH) {
+        fx = Math.max(0f, Math.min(1f, px / (float) Math.max(1, guiW)));
+        fy = Math.max(0f, Math.min(1f, py / (float) Math.max(1, guiH)));
+    }
 
     /** @return the total unscaled width including padding. */
     public int boxWidth(Gfx g, boolean preview) {
@@ -86,9 +110,10 @@ public abstract class HudModule extends Module {
     public void setPixelPosition(int px, int py, int guiW, int guiH) {
         float nx = Math.max(0f, Math.min(1f, px / (float) Math.max(1, guiW)));
         float ny = Math.max(0f, Math.min(1f, py / (float) Math.max(1, guiH)));
-        if (nx != fx || ny != fy) {
+        if (nx != fx || ny != fy || !placed) {
             fx = nx;
             fy = ny;
+            placed = true;
             com.foxzeringc.client.config.ConfigManager.markDirty();
         }
     }
@@ -97,7 +122,9 @@ public abstract class HudModule extends Module {
     public void resetPosition() {
         fx = defaultFx;
         fy = defaultFy;
+        placed = false;
         scale.reset();
+        HudLayout.invalidate();
         com.foxzeringc.client.config.ConfigManager.markDirty();
     }
 
@@ -106,6 +133,7 @@ public abstract class HudModule extends Module {
         super.resetToDefaultsSilently();
         fx = defaultFx;
         fy = defaultFy;
+        placed = false;
     }
 
     @Override
@@ -113,6 +141,8 @@ public abstract class HudModule extends Module {
         super.resetToDefaults();
         fx = defaultFx;
         fy = defaultFy;
+        placed = false;
+        HudLayout.invalidate();
     }
 
     /**
@@ -127,8 +157,8 @@ public abstract class HudModule extends Module {
             int w = Math.round(b[2] / s);
             int h = Math.round(b[3] / s);
             if (background.on() && GeneralConfig.get().hud.backgrounds) {
-                g.roundRect(0, 0, w, h, 3, Colors.mulAlpha(0xFF0C0C0C, 0.72f * alpha));
-                g.roundOutline(0, 0, w, h, 3, Colors.mulAlpha(Theme.accentDark(), 0.55f * alpha));
+                g.roundRect(0, 0, w, h, 3, Colors.mulAlpha(0xFF0C0C0C, 0.72f * alpha * opacity.f()));
+                g.roundOutline(0, 0, w, h, 3, Colors.mulAlpha(Theme.accentDark(), 0.55f * alpha * opacity.f()));
             }
             drawContent(g, PAD, PAD, preview);
             failures = 0;
@@ -145,14 +175,17 @@ public abstract class HudModule extends Module {
     /** Position as JSON for hud.json. */
     public JsonObject positionToJson() {
         JsonObject o = new JsonObject();
-        o.addProperty("x", fx);
-        o.addProperty("y", fy);
+        if (placed) {
+            o.addProperty("x", fx);
+            o.addProperty("y", fy);
+        }
         return o;
     }
 
     /** Reads the position from hud.json. */
     public void positionFromJson(JsonObject o) {
         if (o == null) return;
+        if (o.has("x") && o.has("y")) placed = true;
         if (o.has("x") && o.get("x").isJsonPrimitive()) fx = Math.max(0f, Math.min(1f, o.get("x").getAsFloat()));
         if (o.has("y") && o.get("y").isJsonPrimitive()) fy = Math.max(0f, Math.min(1f, o.get("y").getAsFloat()));
     }
