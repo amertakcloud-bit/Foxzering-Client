@@ -5,7 +5,7 @@
 	"client": [
 		"MouseHandlerMixin",
 		"GuiMixin",
-		"GameRendererMixin",
+		"CameraMixin",
 		"GuiScreenMixin"
 	],
 	"injectors": {
