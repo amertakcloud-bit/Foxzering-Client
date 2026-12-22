@@ -6,7 +6,7 @@
 		"MouseHandlerMixin",
 		"GuiMixin",
 		"GameRendererMixin",
-		"MinecraftMixin"
+		"GuiScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
